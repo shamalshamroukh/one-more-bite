@@ -33,7 +33,7 @@ export function BiteLogo(){
   <h1 className="omb-hero-wordmark">
    <button className={`omb-logo-crunch ${stage>0?"omb-has-bite":""}`} onClick={()=>{if(blocked)play()}} aria-label="ONE MORE BITE — enable crunch sound if blocked">
     <span className="omb-logo-art">
-     <img src="/__mockup/images/omb-logo-cookie-space.png" alt="ONE MORE BITE — baked with love"/>
+     <img src="/__mockup/images/omb-logo-clean.png" alt="ONE MORE BITE — baked with love"/>
      <svg key={stage} className="omb-cookie-overlay" viewBox="0 0 560 555" aria-hidden="true">
       <defs><mask id={mask} maskUnits="userSpaceOnUse" x="170" y="160" width="180" height="180">
        <rect x="170" y="160" width="180" height="180" fill="white"/>
