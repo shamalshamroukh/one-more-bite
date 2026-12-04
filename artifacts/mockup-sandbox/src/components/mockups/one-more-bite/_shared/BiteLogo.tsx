@@ -52,6 +52,5 @@ export function BiteLogo(){
    </button>
   </h1>
   <audio ref={audio} src="/__mockup/images/cookie-crunch.mp3" preload="auto"/>
-  <span className="omb-crunch-hint" role="status">{blocked?"Tap anywhere to enable the crunch sound":"One bite is never enough."}</span>
  </>;
 }
