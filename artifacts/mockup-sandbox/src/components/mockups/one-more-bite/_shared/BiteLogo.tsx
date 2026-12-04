@@ -3,7 +3,6 @@ import {useCallback,useEffect,useId,useRef,useState} from "react";
 export function BiteLogo(){
  const audio=useRef<HTMLAudioElement>(null);
  const [stage,setStage]=useState(0);
- const [cycle,setCycle]=useState(0);
  const [blocked,setBlocked]=useState(false);
  const mask=useId();
  const play=useCallback(()=>{
@@ -12,46 +11,30 @@ export function BiteLogo(){
   audio.current.volume=.2;
   void audio.current.play().then(()=>setBlocked(false)).catch(()=>setBlocked(true));
  },[]);
- const replay=useCallback(()=>{
-  play();
-  setCycle(value=>value+1);
- },[play]);
  useEffect(()=>{
-  const timers:number[]=[];
-  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const begin=(first=false)=>{
-   timers.forEach(window.clearTimeout);
-   timers.length=0;
-   setStage(0);
-   const delay=first&&cycle>0?70:1000;
-   [1,2,3,4].forEach((step)=>{
-    timers.push(window.setTimeout(()=>{
-     setStage(step);
-     if(!(first&&cycle>0&&step===1)&&!document.hidden)play();
-    },delay+(step-1)*800));
-   });
-   if(!reduced)timers.push(window.setTimeout(()=>begin(),delay+4400));
-  };
-  begin(true);
+  const timers=[2,4].map((step,index)=>window.setTimeout(()=>{
+   setStage(step);
+   if(!document.hidden)play();
+  },1000+index*900));
   return()=>{timers.forEach(window.clearTimeout)};
- },[play,cycle]);
+ },[play]);
  useEffect(()=>{const player=audio.current;return()=>player?.pause()},[]);
  useEffect(()=>{
   if(!blocked)return;
   const unlock=(event:Event)=>{
    if(event.target instanceof Element&&event.target.closest(".omb-logo-crunch"))return;
-   replay();
+   play();
   };
   window.addEventListener("pointerdown",unlock,{once:true});
   window.addEventListener("keydown",unlock,{once:true});
   return()=>{window.removeEventListener("pointerdown",unlock);window.removeEventListener("keydown",unlock)};
- },[blocked,replay]);
+ },[blocked,play]);
  return <>
   <h1 className="omb-hero-wordmark">
-   <button className={`omb-logo-crunch ${stage>0?"omb-has-bite":""}`} onClick={replay} aria-label="ONE MORE BITE — restart the repeating cookie-eating animation">
+   <button className={`omb-logo-crunch ${stage>0?"omb-has-bite":""}`} onClick={()=>{if(blocked)play()}} aria-label="ONE MORE BITE — enable crunch sound if blocked">
     <span className="omb-logo-art">
      <img src="/__mockup/images/omb-logo-cookie-space.png" alt="ONE MORE BITE — baked with love"/>
-     <svg key={`${cycle}-${stage}`} className="omb-cookie-overlay" viewBox="0 0 560 555" aria-hidden="true">
+     <svg key={stage} className="omb-cookie-overlay" viewBox="0 0 560 555" aria-hidden="true">
       <defs><mask id={mask} maskUnits="userSpaceOnUse" x="170" y="160" width="180" height="180">
        <rect x="170" y="160" width="180" height="180" fill="white"/>
        <g className="omb-cookie-bite" style={{opacity:stage>=1?1:0}} fill="black"><circle cx="291" cy="176" r="25"/><circle cx="317" cy="195" r="25"/><circle cx="333" cy="218" r="22"/></g>
@@ -68,6 +51,6 @@ export function BiteLogo(){
    </button>
   </h1>
   <audio ref={audio} src="/__mockup/images/cookie-crunch.mp3" preload="auto"/>
-  <span className="omb-crunch-hint" role="status">{blocked?"Tap anywhere to enable the crunch sound":"One bite is never enough · tap to restart"}</span>
+  <span className="omb-crunch-hint" role="status">{blocked?"Tap anywhere to enable the crunch sound":"One bite is never enough."}</span>
  </>;
 }

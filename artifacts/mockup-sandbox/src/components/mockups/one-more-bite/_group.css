@@ -15,7 +15,7 @@
 .omb-home .omb-hero-logo-only .omb-hero-brand{width:100%}
 .omb-home .omb-logo-crunch{display:block;width:100%;padding:0;border:0;background:none;border-radius:24px;cursor:pointer}
 .omb-home .omb-logo-crunch:focus-visible{outline:3px solid var(--brown);outline-offset:8px}
-.omb-home .omb-logo-art{display:block;position:relative;animation:omb-logo-float 3.6s ease-in-out infinite;will-change:transform}
+.omb-home .omb-logo-art{display:block;position:relative;animation:omb-logo-float 3.6s ease-in-out 1;will-change:transform}
 .omb-home .omb-cookie-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .omb-cookie-bite{transition:opacity .09s}
 .omb-cookie-crumbs{opacity:0;transform-origin:310px 205px}
