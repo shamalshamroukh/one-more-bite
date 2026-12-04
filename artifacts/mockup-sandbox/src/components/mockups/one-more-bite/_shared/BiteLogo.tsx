@@ -47,6 +47,7 @@ export function BiteLogo(){
       </g>
       <g transform={stage===2?"translate(-95 10)":stage===3?"translate(-10 80)":stage===4?"translate(-65 55)":undefined}><g className={stage>0?"omb-cookie-crumbs is-bitten":"omb-cookie-crumbs"} fill="#593720"><ellipse cx="310" cy="188" rx="4" ry="7" transform="rotate(35 310 188)"/><circle cx="326" cy="204" r="4"/><circle cx="302" cy="213" r="3"/></g></g>
      </svg>
+     <svg className="omb-logo-heart" viewBox="0 0 24 24" aria-hidden="true"><path fill="#cf343b" d="M12 21s-8.5-5.2-8.5-12A4.8 4.8 0 0 1 12 5.9 4.8 4.8 0 0 1 20.5 9C20.5 15.8 12 21 12 21Z"/></svg>
     </span>
    </button>
   </h1>
