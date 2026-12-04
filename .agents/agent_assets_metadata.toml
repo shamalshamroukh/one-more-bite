@@ -1,0 +1,9 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "otmC8vBVL64I_sq6aGAEN"
+uri = "file://artifacts/mockup-sandbox/public/images/cookie-crunch.mp3"
+type = "audio"
+title = "cookie bite crunch"
+description = "Generated sound effect: One satisfying close-up bite into a crisp freshly baked cookie. Short dry crunchy crack followed by tiny delicate crumb crackles, warm appetizing bakery UI sound, no voice, no…"
