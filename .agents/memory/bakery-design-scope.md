@@ -9,8 +9,8 @@ The ONE MORE BITE brief is explicitly design phase only: no complete website dev
 
 **How to apply:** Keep this phase in the design sandbox. Do not interpret visual checkout controls as permission to process payments or send orders.
 
-Use the user's supplied bakery photos and logo, including bakery photography in the homepage hero.
+The supplied bakery photos remain the reference for the storefront. The user subsequently requested a new ONE MORE BITE logo with the same cookie-bite animation idea, so the initial requirement to retain only the supplied logo no longer applies.
 
-**Why:** The user explicitly requested “use these photos and logo and hero section.”
+**Why:** The user explicitly requested “create new logo with same name and animation idea.”
 
-**How to apply:** Preserve the existing logo from the supplied moodboard rather than replacing it with the alternate croissant-inspired logo described in the earlier brief.
+**How to apply:** New logo concepts are allowed; keep the bakery name and cookie-bite concept. Do not restore food photography to the hero without a new request.

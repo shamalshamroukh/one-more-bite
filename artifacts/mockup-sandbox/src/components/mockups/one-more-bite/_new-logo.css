@@ -1,0 +1,200 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600,30,1;9..144,700,30,1&family=DM+Sans:wght@500;600;700&display=swap');
+
+.omb-new-logo-home {
+  --nbl-hero: #cf7055;
+  --nbl-cream: #fff1d8;
+  --nbl-cocoa: #513327;
+  --nbl-cookie: #efbd67;
+  --nbl-chip: #593722;
+}
+.omb-new-logo-home .omb-hero-logo-only {
+  min-height: 610px;
+  background: var(--nbl-hero);
+  color: var(--nbl-cream);
+  overflow: hidden;
+  position: relative;
+}
+.omb-new-logo-home .omb-hero-logo-only::before,
+.omb-new-logo-home .omb-hero-logo-only::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  border: 1px solid rgba(255, 241, 216, .22);
+  border-radius: 50%;
+}
+.omb-new-logo-home .omb-hero-logo-only::before {
+  width: 780px;
+  height: 780px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -46%);
+}
+.omb-new-logo-home .omb-hero-logo-only::after {
+  width: 700px;
+  height: 700px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -46%);
+}
+.omb-new-logo-home .omb-hero-brand {
+  position: relative;
+  z-index: 1;
+  gap: 12px;
+  padding: 40px 24px 37px;
+}
+.omb-new-logo-home .nbl-lockup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 760px);
+}
+.omb-new-logo-home .nbl-heading {
+  width: 100%;
+  margin: 0;
+  color: var(--nbl-cream);
+  line-height: 1;
+}
+.omb-new-logo-home .nbl-replay {
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.omb-new-logo-home .nbl-replay:focus-visible {
+  outline: 2px solid var(--nbl-cream);
+  outline-offset: 8px;
+}
+.omb-new-logo-home .nbl-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  color: var(--nbl-cream);
+}
+.omb-new-logo-home .nbl-stamp-lines {
+  stroke-width: 1.5;
+  opacity: .8;
+}
+.omb-new-logo-home .nbl-one,
+.omb-new-logo-home .nbl-bite {
+  font-family: "DM Sans", sans-serif;
+  font-weight: 700;
+  letter-spacing: .32em;
+  fill: currentColor;
+}
+.omb-new-logo-home .nbl-one {
+  font-size: 34px;
+  letter-spacing: .55em;
+}
+.omb-new-logo-home .nbl-more {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 190px;
+  font-weight: 700;
+  font-variation-settings: "SOFT" 30, "WONK" 1;
+  letter-spacing: -.065em;
+  fill: currentColor;
+}
+.omb-new-logo-home .nbl-m { x: 88px; }
+.omb-new-logo-home .nbl-re { x: 472px; }
+.omb-new-logo-home .nbl-cookie-rim {
+  fill: var(--nbl-cocoa);
+  stroke: var(--nbl-cocoa);
+  stroke-width: 4;
+}
+.omb-new-logo-home .nbl-cookie-face {
+  fill: var(--nbl-cookie);
+  stroke: #f8d68e;
+  stroke-width: 2;
+}
+.omb-new-logo-home .nbl-cookie-hole {
+  fill: var(--nbl-hero);
+  stroke: var(--nbl-cocoa);
+  stroke-width: 10;
+}
+.omb-new-logo-home .nbl-chips { color: var(--nbl-chip); }
+.omb-new-logo-home .nbl-bite-cut {
+  opacity: 0;
+  transform: scale(.2);
+  transform-origin: 466px 195px;
+  transition: opacity .16s ease, transform .32s cubic-bezier(.2,.85,.25,1);
+}
+.omb-new-logo-home .nbl-crumbs {
+  opacity: 0;
+  transform: translate(-8px, -8px) scale(.5);
+  transform-origin: 490px 190px;
+}
+.omb-new-logo-home .nbl-replay.is-bitten .nbl-bite-cut {
+  opacity: 1;
+  transform: scale(1);
+}
+.omb-new-logo-home .nbl-replay.is-bitten .nbl-crumbs {
+  animation: nbl-crumb-scatter .68s cubic-bezier(.16,.8,.32,1) both;
+}
+.omb-new-logo-home .nbl-replay.is-bitten .nbl-cookie {
+  animation: nbl-cookie-chomp .42s ease-out;
+  transform-origin: 380px 230px;
+}
+.omb-new-logo-home .nbl-bite {
+  font-size: 112px;
+  letter-spacing: .24em;
+}
+.omb-new-logo-home .nbl-small {
+  font-family: "DM Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .27em;
+  fill: currentColor;
+  opacity: .84;
+}
+.omb-new-logo-home .nbl-hint {
+  margin-top: 1px;
+  color: rgba(255, 241, 216, .88);
+  font: 500 11px/1.5 "DM Sans", sans-serif;
+  letter-spacing: .035em;
+  text-align: center;
+}
+.omb-new-logo-home .omb-hero-brand > .omb-btn {
+  min-width: 194px;
+  border-color: var(--nbl-cream);
+  background: var(--nbl-cream);
+  color: var(--nbl-cocoa) !important;
+}
+.omb-new-logo-home .omb-hero-brand > .omb-btn:hover {
+  background: #f6d9a2;
+}
+@keyframes nbl-crumb-scatter {
+  0% { opacity: 0; transform: translate(-8px,-8px) scale(.5); }
+  22% { opacity: 1; }
+  100% { opacity: 0; transform: translate(20px,25px) scale(1.08) rotate(14deg); }
+}
+@keyframes nbl-cookie-chomp {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-3deg) translate(-2px,1px); }
+  60% { transform: rotate(1.5deg) translate(1px,-1px); }
+}
+@media (max-width: 620px) {
+  .omb-new-logo-home .omb-hero-logo-only { min-height: 0; }
+  .omb-new-logo-home .omb-hero-brand { padding: 36px 18px 40px; gap: 15px; }
+  .omb-new-logo-home .nbl-lockup { width: 100%; }
+  .omb-new-logo-home .nbl-one { font-size: 34px; }
+  .omb-new-logo-home .nbl-more { font-size: 190px; }
+  .omb-new-logo-home .nbl-bite { font-size: 112px; }
+  .omb-new-logo-home .nbl-small { font-size: 10px; letter-spacing: .2em; }
+  .omb-new-logo-home .omb-hero-logo-only::before { width: 590px; height: 590px; }
+  .omb-new-logo-home .omb-hero-logo-only::after { width: 530px; height: 530px; }
+}
+@media (max-width: 390px) {
+  .omb-new-logo-home .nbl-more { font-size: 176px; }
+  .omb-new-logo-home .nbl-m { x: 94px; }
+  .omb-new-logo-home .nbl-re { x: 468px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .omb-new-logo-home .nbl-bite-cut { transition: none; }
+  .omb-new-logo-home .nbl-replay.is-bitten .nbl-crumbs,
+  .omb-new-logo-home .nbl-replay.is-bitten .nbl-cookie { animation: none; }
+}
