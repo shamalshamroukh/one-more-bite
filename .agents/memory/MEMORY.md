@@ -1,0 +1,1 @@
+- [Bakery design scope](bakery-design-scope.md) — design-only review phase; use supplied bakery photos and existing logo.
