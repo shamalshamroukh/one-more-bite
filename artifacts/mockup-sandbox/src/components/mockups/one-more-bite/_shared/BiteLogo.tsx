@@ -12,7 +12,7 @@ export function BiteLogo(){
   void audio.current.play().then(()=>setBlocked(false)).catch(()=>setBlocked(true));
  },[]);
  useEffect(()=>{
-  const timers=[1,2,4].map((step,index)=>window.setTimeout(()=>{
+  const timers=[1].map((step,index)=>window.setTimeout(()=>{
    setStage(step);
    if(!document.hidden)play();
   },1000+index*900));
