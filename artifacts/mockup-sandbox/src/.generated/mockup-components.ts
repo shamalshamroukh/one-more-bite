@@ -8,6 +8,7 @@ export const modules: ModuleMap = {
   "./components/mockups/one-more-bite/Contact.tsx": () => import("../components/mockups/one-more-bite/Contact.tsx"),
   "./components/mockups/one-more-bite/Home.tsx": () => import("../components/mockups/one-more-bite/Home.tsx"),
   "./components/mockups/one-more-bite/HomeNewLogo.tsx": () => import("../components/mockups/one-more-bite/HomeNewLogo.tsx"),
+  "./components/mockups/one-more-bite/HomePackaging.tsx": () => import("../components/mockups/one-more-bite/HomePackaging.tsx"),
   "./components/mockups/one-more-bite/Product.tsx": () => import("../components/mockups/one-more-bite/Product.tsx"),
   "./components/mockups/one-more-bite/Shop.tsx": () => import("../components/mockups/one-more-bite/Shop.tsx")
 };
