@@ -1,5 +1,6 @@
 .omb-home-refined .omb-inline-brand{display:block;width:215px;line-height:0;flex-shrink:0}
 .omb-home-refined .omb-inline-brand svg{display:block;width:100%;height:auto}
+.omb-home-refined .omb-inline-brand img{display:block;width:100%;height:auto;object-fit:contain}
 .omb-home-refined .omb-nav>.omb-inline-brand{grid-column:1;grid-row:1;justify-self:start}
 .omb-home-refined .omb-nav .omb-links,.omb-home-refined .omb-nav .omb-actions{grid-row:1}
 .omb-home-refined .omb-home-footer-brand{background:#eee2d2;padding:40px max(42px,calc((100vw - 1156px)/2)) 0}
