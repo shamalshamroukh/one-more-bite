@@ -15,7 +15,8 @@ export function Logo(){return <InlineBrand/>}
 function AuthHeaderActions(){
  const {t}=useLanguage();const {user,isLoaded}=useUser();const {signOut}=useClerk();
  const logout=()=>{sessionStorage.removeItem("omb-checkout-draft");localStorage.removeItem("omb-checkout-draft");localStorage.removeItem("omb-cart");window.dispatchEvent(new Event("omb-cart"));void signOut({redirectUrl:appPath("/")});};
- return <div className="omb-auth-actions">{!isLoaded?<span className="omb-auth-loading"/>:user?<><a href={appPath("/account")}>{t("Account","الحساب")}</a><button type="button" onClick={logout}>{t("Sign out","تسجيل الخروج")}</button></>:<a href={appPath("/sign-in")}>{t("Sign in","تسجيل الدخول")}</a>}</div>;
+ if(!isLoaded||!user)return null;
+ return <div className="omb-auth-actions"><a href={appPath("/account")}>{t("Account","الحساب")}</a><button type="button" onClick={logout}>{t("Sign out","تسجيل الخروج")}</button></div>;
 }
 export function Header({tagline,homeBrand=<InlineBrand/>}:{tagline?:string;homeBrand?:ReactNode}){
  const {t,language,setLanguage}=useLanguage();
@@ -28,9 +29,8 @@ export function Header({tagline,homeBrand=<InlineBrand/>}:{tagline?:string;homeB
   <button type="button" className="omb-language" onClick={()=>setLanguage(language==="en"?"ar":"en")} aria-label={t("Switch to Arabic","Switch to English")}>{t("العربية","English")}</button>
   <a className="omb-iconbtn" href={`${appPath("/Home")}#favourites`} aria-label={t("Favourites","المفضلة")}><Heart size={22}/></a>
   <a className="omb-iconbtn" href={appPath("/Cart")} aria-label={t("Open bag","فتح السلة")}><ShoppingBag size={21}/><span className="omb-cart-count">{Object.values(cart).reduce((a,b)=>a+b,0)}</span></a>
-  <a className="omb-account-link" href={appPath("/orders")}>{t("Track order","تتبع الطلب")}</a>
   <AuthHeaderActions/>
- </div></header><nav className="omb-mobile-links" aria-label={t("Mobile navigation","قائمة الهاتف")}>{nav}<a href={appPath("/orders")}>{t("Track order","تتبع الطلب")}</a></nav></>;
+ </div></header><nav className="omb-mobile-links" aria-label={t("Mobile navigation","قائمة الهاتف")}>{nav}</nav></>;
 }
 export function Footer(){
  const {t}=useLanguage();

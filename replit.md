@@ -45,6 +45,8 @@ The approved storefront supports Single/Half Dozen/Dozen selection, persistent b
 
 Preserve the approved layout, branding, colors, typography, imagery and animations. Reuse components and avoid unnecessary redesign/refactoring. Do not show “preview” or “design” labels in customer-facing copy.
 
+Do not show Sign In or Track Order in the header on any page, including mobile navigation.
+
 ## Gotchas
 
 The first-order ad appears only after refreshing the homepage and finishing the actual crunch audio. Browsers can block autoplay; the sound-enable control unlocks playback. Do not replace the audio-end trigger with a timer.
