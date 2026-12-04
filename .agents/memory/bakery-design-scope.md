@@ -20,3 +20,9 @@ The bakery's contact location is Kuwait City, Kuwait; no street address has been
 **Why:** The user specified “kuwait city” when asked which bakery location to display.
 
 **How to apply:** Use a city-level location and map link. Do not invent a precise storefront address.
+
+The requested first-order offer is 10% off plus free delivery.
+
+**Why:** The user explicitly requested this promotion in the cookie-box advertisement.
+
+**How to apply:** Keep the banner and discount preview consistent with these terms. Real first-order eligibility must wait for a live ordering system.

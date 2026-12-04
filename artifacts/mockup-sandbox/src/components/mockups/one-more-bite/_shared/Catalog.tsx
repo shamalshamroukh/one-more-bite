@@ -1,6 +1,7 @@
 import {useState} from "react";
 import {products,addCart,img,money,type Product} from "./data";
 import {useLanguage,arabicNames} from "./language";
+import {calculateOrderTotals} from "./pricing";
 
 export function ProductCard({product,onAdd}:{product:Product;onAdd:(name:string)=>void}){
  const {t}=useLanguage();const [liked,setLiked]=useState(false);
@@ -11,7 +12,8 @@ export function ProductGrid({items=products}:{items?:Product[]}){
  const {t}=useLanguage();const [notice,setNotice]=useState("");
  return <><div className="omb-grid">{items.map(p=><ProductCard key={p.name} product={p} onAdd={name=>{addCart(name);setNotice(t("Added to your bag","تمت الإضافة للسلة"));window.setTimeout(()=>setNotice(""),1800)}}/>)}</div>{notice&&<div className="omb-toast" role="status">{notice}</div>}</>;
 }
-export function PriceRows({cart,delivery=true}:{cart:Record<string,number>;delivery?:boolean}){
+export function PriceRows({cart,delivery=true,firstOrderOffer=false}:{cart:Record<string,number>;delivery?:boolean;firstOrderOffer?:boolean}){
  const {t}=useLanguage();const subtotal=Object.entries(cart).reduce((sum,[name,q])=>sum+(products.find(p=>p.name===name)?.price||0)*q,0);
- return <><div className="omb-total"><span>{t("Subtotal","المجموع الفرعي")}</span><span>{money(subtotal)}</span></div><div className="omb-total"><span>{delivery?t("Delivery","التوصيل"):t("Pickup","الاستلام")}</span><span>{delivery?money(1):t("No fee","مجاناً")}</span></div><div className="omb-total"><span>{t("Total","الإجمالي")}</span><span>{money(subtotal+(delivery?1:0))}</span></div></>;
+ const totals=calculateOrderTotals(subtotal,delivery,firstOrderOffer);
+ return <><div className="omb-total"><span>{t("Subtotal","المجموع الفرعي")}</span><span>{money(subtotal)}</span></div>{firstOrderOffer&&<div className="omb-total omb-discount-row"><span>{t("First order · 10% off","أول طلب · خصم ١٠٪")}</span><span>−{money(totals.discount)}</span></div>}<div className="omb-total"><span>{delivery?t("Delivery","التوصيل"):t("Pickup","الاستلام")}</span><span>{totals.deliveryFee?money(totals.deliveryFee):t("Free","مجاناً")}</span></div><div className="omb-total"><span>{t("Total","الإجمالي")}</span><span>{money(totals.total)}</span></div></>;
 }

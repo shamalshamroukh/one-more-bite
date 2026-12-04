@@ -1,0 +1,13 @@
+import {useState} from "react";
+import {X} from "lucide-react";
+import {useLanguage} from "./language";
+
+export function FirstOrderOffer(){
+ const {t,language}=useLanguage();
+ const [dismissed,setDismissed]=useState(()=>sessionStorage.getItem("omb-first-offer-dismissed")==="yes");
+ if(dismissed)return null;
+ return <aside className="omb-first-offer" aria-label={t("First-order offer","عرض أول طلب")}>
+  <a href="/__mockup/preview/one-more-bite/Checkout?promo=WELCOME10"><picture><source media="(max-width:620px)" srcSet={`/__mockup/images/first-order-offer-${language}-mobile.svg`}/><img src={`/__mockup/images/first-order-offer-${language}.svg`} alt={t("Your first bite is on us: 10% off your first order and free delivery. Use WELCOME10.","أول طلب أحلى معنا: خصم ١٠٪ على طلبك الأول مع توصيل مجاني. استخدم WELCOME10.")}/></picture></a>
+  <button type="button" className="omb-offer-close" aria-label={t("Dismiss offer","إغلاق العرض")} onClick={()=>{sessionStorage.setItem("omb-first-offer-dismissed","yes");setDismissed(true)}}><X size={20}/></button>
+ </aside>;
+}

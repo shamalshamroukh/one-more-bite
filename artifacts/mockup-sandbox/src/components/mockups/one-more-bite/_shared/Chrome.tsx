@@ -3,9 +3,12 @@ import {Heart,ShoppingBag} from "lucide-react";
 import {InlineBrand} from "./InlineBrand";
 import {readCart} from "./data";
 import {useLanguage} from "./language";
+import {FirstOrderOffer} from "./FirstOrderOffer";
+import {FooterSocials} from "./FooterSocials";
 import "../_group.css";
 import "../_brand-chrome.css";
 import "../_bilingual.css";
+import "../_offer-refinements.css";
 
 export function Logo(){return <InlineBrand/>}
 export function Header({tagline,homeBrand=<InlineBrand/>}:{tagline?:string;homeBrand?:ReactNode}){
@@ -26,12 +29,12 @@ export function Footer(){
  return <footer className="omb-footer"><div className="omb-wrap"><div className="omb-footer-grid">
   <div><Logo/><p>{t("Freshly baked in Kuwait. Made with care, shared with love.","مخبوزات طازجة في الكويت. نصنعها بعناية ونشاركها بحب.")}</p></div>
   <div><h3>{t("Explore","اكتشف")}</h3><a href="/__mockup/preview/one-more-bite/Shop">{t("Shop all","تسوق الكل")}</a><a href="/__mockup/preview/one-more-bite/About">{t("Our story","قصتنا")}</a><a href="/__mockup/preview/one-more-bite/Brand">{t("Brand notes","هويتنا")}</a></div>
-  <div><h3>{t("Find us","تواصل معنا")}</h3><a href="/__mockup/preview/one-more-bite/Contact">{t("Get in touch","راسلنا")}</a><p>{t("Kuwait City, Kuwait","مدينة الكويت، الكويت")}</p></div>
+  <div><h3>{t("Find us","تواصل معنا")}</h3><a href="/__mockup/preview/one-more-bite/Contact">{t("Get in touch","راسلنا")}</a><p>{t("Kuwait City, Kuwait","مدينة الكويت، الكويت")}</p><FooterSocials/></div>
  </div><div className="omb-legal"><span>© ONE MORE BITE</span><span>{t("Baked with love","مخبوز بحب")}</span></div></div></footer>;
 }
 export function Shell({children,className="",tagline,homeBrand}:{children:ReactNode;className?:string;tagline?:string;homeBrand?:ReactNode}){
  const {language}=useLanguage();
- return <div className={`omb ${className}`} lang={language} dir={language==="ar"?"rtl":"ltr"}><Header tagline={tagline} homeBrand={homeBrand}/>{children}<Footer/></div>;
+ return <div className={`omb ${className}`} lang={language} dir={language==="ar"?"rtl":"ltr"}><Header tagline={tagline} homeBrand={homeBrand}/><FirstOrderOffer/>{children}<Footer/></div>;
 }
 export function PageHead({tag,title,copy}:{tag:string;title:string;copy:string}){
  return <div className="omb-pagehead omb-wrap">{tag&&<div className="omb-eyebrow">{tag}</div>}<h1>{title}</h1>{copy&&<p>{copy}</p>}</div>;
