@@ -11,6 +11,7 @@
 .omb-home .omb-hero-wordmark{width:min(100%,500px);margin:0}
 .omb-home .omb-hero-wordmark img{width:100%;height:auto;object-fit:contain;mix-blend-mode:multiply}
 .omb-home .omb-hero-brand>.omb-btn{min-width:180px}
+.omb-home .omb-hero-brand>.omb-order-now{align-self:center;justify-content:center;align-items:center;border-radius:999px;font-size:16px;font-weight:700;text-align:center;padding:15px 32px}
 .omb-home .omb-hero-logo-only{display:flex;align-items:center;justify-content:center}
 .omb-home .omb-hero-logo-only .omb-hero-brand{width:100%}
 .omb-home .omb-logo-crunch{display:block;width:100%;padding:0;border:0;background:none;border-radius:24px;cursor:pointer}
