@@ -26,3 +26,9 @@ The requested first-order offer is 10% off plus free delivery.
 **Why:** The user explicitly requested this promotion in the cookie-box advertisement.
 
 **How to apply:** Keep the banner and discount preview consistent with these terms. Real first-order eligibility must wait for a live ordering system.
+
+Show the first-order advertisement only after refreshing the homepage and after the crunch sound finishes.
+
+**Why:** The user repeatedly restricted the advertisement to homepage refreshes and clarified that it must follow the crunch sound.
+
+**How to apply:** Wait for actual audio playback to finish, not a timer. If autoplay is blocked, wait for the user to enable the sound. Closing the banner hides it for that load only; never show it on other pages.

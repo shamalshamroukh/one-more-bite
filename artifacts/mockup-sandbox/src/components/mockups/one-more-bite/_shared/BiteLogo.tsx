@@ -1,4 +1,5 @@
 import {useCallback,useEffect,useId,useRef,useState} from "react";
+import {CRUNCH_FINISHED_EVENT} from "./events";
 
 export function BiteLogo(){
  const audio=useRef<HTMLAudioElement>(null);
@@ -51,6 +52,6 @@ export function BiteLogo(){
     </span>
    </button>
   </h1>
-  <audio ref={audio} src="/__mockup/images/cookie-crunch.mp3" preload="auto"/>
+  <audio ref={audio} src="/__mockup/images/cookie-crunch.mp3" preload="auto" onEnded={()=>window.dispatchEvent(new Event(CRUNCH_FINISHED_EVENT))}/>
  </>;
 }

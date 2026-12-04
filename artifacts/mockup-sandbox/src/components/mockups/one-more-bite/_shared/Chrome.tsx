@@ -34,7 +34,10 @@ export function Footer(){
 }
 export function Shell({children,className="",tagline,homeBrand}:{children:ReactNode;className?:string;tagline?:string;homeBrand?:ReactNode}){
  const {language}=useLanguage();
- return <div className={`omb ${className}`} lang={language} dir={language==="ar"?"rtl":"ltr"}><Header tagline={tagline} homeBrand={homeBrand}/><FirstOrderOffer/>{children}<Footer/></div>;
+ const isHome=window.location.pathname.replace(/\/+$/,"").endsWith("/one-more-bite/Home");
+ const navigation=performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming|undefined;
+ const isRefresh=navigation?.type==="reload";
+ return <div className={`omb ${className}`} lang={language} dir={language==="ar"?"rtl":"ltr"}><Header tagline={tagline} homeBrand={homeBrand}/>{isHome&&isRefresh&&<FirstOrderOffer/>}{children}<Footer/></div>;
 }
 export function PageHead({tag,title,copy}:{tag:string;title:string;copy:string}){
  return <div className="omb-pagehead omb-wrap">{tag&&<div className="omb-eyebrow">{tag}</div>}<h1>{title}</h1>{copy&&<p>{copy}</p>}</div>;

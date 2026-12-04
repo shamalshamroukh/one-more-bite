@@ -3,8 +3,9 @@ import {Shell,PageHead,readCart,products,img,money,PriceRows,useLanguage,arabicN
 import {SignInPreview} from "./_shared/SignInPreview";
 import {PromotionCode} from "./_shared/PromotionCode";
 import {FIRST_ORDER_CODE} from "./_shared/pricing";
+import {OrderTracker} from "./_shared/OrderTracker";
 export function Checkout(){
- const {t}=useLanguage();const [fulfil,setFulfil]=useState("Delivery");const [payment,setPayment]=useState("KNET");const [message,setMessage]=useState(false);const cart=readCart();
+ const {t}=useLanguage();const [fulfil,setFulfil]=useState("Delivery");const [payment,setPayment]=useState("KNET");const [message,setMessage]=useState(()=>new URLSearchParams(window.location.search).get("tracking")==="preview");const cart=readCart();
  const [offerApplied,setOfferApplied]=useState(()=>new URLSearchParams(window.location.search).get("promo")===FIRST_ORDER_CODE);
  return <Shell className="omb-checkout-page"><main><PageHead tag="" title={t("A few little details.","تفاصيل بسيطة.")} copy=""/><div className="omb-wrap omb-cart-layout"><form className="omb-summary" onSubmit={e=>{e.preventDefault();setMessage(true)}}><SignInPreview/><div className="omb-eyebrow">{t("Your details","بياناتك")}</div><div className="omb-form-grid">
   <label className="omb-field full">{t("Full name","الاسم الكامل")}<input required placeholder={t("Your name","اسمك")}/></label>
@@ -13,6 +14,6 @@ export function Checkout(){
  {fulfil==="Delivery"&&<div className="omb-form-grid"><label className="omb-field">{t("District","المحافظة")}<input required placeholder={t("District","المحافظة")}/></label><label className="omb-field">{t("Area","المنطقة")}<input required placeholder={t("Area","المنطقة")}/></label><label className="omb-field full">{t("Block, street and building","القطعة والشارع والمبنى")}<input required placeholder={t("Delivery address","عنوان التوصيل")}/></label><label className="omb-field full">{t("Delivery note","ملاحظات التوصيل")}<input placeholder={t("Optional","اختياري")}/></label></div>}
  <PromotionCode applied={offerApplied} onApply={setOfferApplied}/>
  <div className="omb-eyebrow" style={{marginTop:26}}>{t("Payment preference","طريقة الدفع")}</div><div className="omb-options omb-options-row omb-payment-options">{["KNET","Visa / Mastercard",fulfil==="Delivery"?"Cash on Delivery":"Cash on Pickup"].map(x=><label key={x} className={`omb-option ${payment===x?"selected":""}`}><input type="radio" name="payment" checked={payment===x} onChange={()=>setPayment(x)}/>{x==="KNET"?t("KNET","كي نت"):x==="Visa / Mastercard"?t("Visa / Mastercard","فيزا / ماستركارد"):fulfil==="Delivery"?t("Cash on Delivery","الدفع عند التوصيل"):t("Cash on Pickup","الدفع عند الاستلام")}</label>)}</div>
- <button className="omb-btn" type="submit">{t("Place order","تأكيد الطلب")}</button>{message&&<p role="status">{t("Design demonstration only. No order was sent or payment taken.","هذا عرض للتصميم فقط. لم يتم إرسال طلب أو تحصيل أي مبلغ.")}</p>}
+ <button className="omb-btn" type="submit">{t("Place order","تأكيد الطلب")}</button>{message&&<OrderTracker key={fulfil} delivery={fulfil==="Delivery"}/>}
  </form><aside className="omb-summary omb-checkout-bag"><div className="omb-eyebrow">{t("Your bag","سلتك")}</div><h2>{t("Order summary","ملخص الطلب")}</h2>{Object.entries(cart).map(([name,q])=>{const p=products.find(x=>x.name===name);return p?<div className="omb-line" key={name}><img src={img(p.image)} alt={t(name,arabicNames[name])}/><div><span>{t(name,arabicNames[name])} × {q}</span><b className="omb-price">{money(p.price*q)}</b></div></div>:null})}<PriceRows cart={cart} delivery={fulfil==="Delivery"} firstOrderOffer={offerApplied}/></aside></div></main></Shell>;
 }
