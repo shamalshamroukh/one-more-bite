@@ -14,3 +14,9 @@ The supplied bakery photos remain the reference for the storefront. The user sub
 **Why:** The user explicitly requested “create new logo with same name and animation idea.”
 
 **How to apply:** New logo concepts are allowed; keep the bakery name and cookie-bite concept. Do not restore food photography to the hero without a new request.
+
+The bakery's contact location is Kuwait City, Kuwait; no street address has been supplied.
+
+**Why:** The user specified “kuwait city” when asked which bakery location to display.
+
+**How to apply:** Use a city-level location and map link. Do not invent a precise storefront address.
