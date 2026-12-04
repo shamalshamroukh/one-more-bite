@@ -12,6 +12,19 @@
 .omb-home .omb-hero-wordmark img{width:100%;height:auto;object-fit:contain;mix-blend-mode:multiply}
 .omb-home .omb-hero-brand>.omb-btn{min-width:180px}
 .omb-home .omb-hero-brand>.omb-order-now{align-self:center;justify-content:center;align-items:center;border-radius:999px;font-size:16px;font-weight:700;text-align:center;padding:15px 32px}
+.omb .omb-btn,.omb .omb-chip{border-radius:999px;font-weight:700;align-items:center;justify-content:center;text-align:center}
+.omb .omb-btn{font-size:14px}
+.omb .omb-btn.small{font-size:11px}
+.omb .omb-quantity{border-radius:999px;overflow:hidden}
+.omb .omb-quantity button{font-weight:700}
+.omb-home .omb-nav{display:grid;grid-template-columns:1fr auto 1fr;gap:12px}
+.omb-home .omb-nav .omb-links{grid-column:2;gap:8px;justify-content:center}
+.omb-home .omb-nav .omb-actions{grid-column:3;justify-self:end}
+.omb-home .omb-links a,.omb-home .omb-mobile-links a{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-weight:700;text-align:center;padding:11px 19px;transition:background .2s,color .2s}
+.omb-home .omb-links a:hover,.omb-home .omb-mobile-links a:hover{background:#eadbc8;color:var(--brown)}
+.omb-home .omb-links a[href$="/Home"],.omb-home .omb-mobile-links a[href$="/Home"]{background:var(--brown);color:var(--cream)}
+@media(min-width:621px) and (max-width:950px){.omb-home .omb-nav{grid-template-columns:1fr auto}.omb-home .omb-nav .omb-links{grid-column:1}.omb-home .omb-nav .omb-actions{grid-column:2}.omb-home .omb-nav-plain{display:none}}
+@media(max-width:620px){.omb-home .omb-nav .omb-actions{grid-column:3}.omb-home .omb-mobile-links{gap:5px;justify-content:center;padding:9px 12px}.omb-home .omb-mobile-links a{padding:10px 13px;font-size:11px}}
 .omb-home .omb-hero-logo-only{display:flex;align-items:center;justify-content:center}
 .omb-home .omb-hero-logo-only .omb-hero-brand{width:100%}
 .omb-home .omb-logo-crunch{display:block;width:100%;padding:0;border:0;background:none;border-radius:24px;cursor:pointer}
