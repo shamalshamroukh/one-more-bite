@@ -1,0 +1,13 @@
+import {useState} from "react";
+import {Trash2} from "lucide-react";
+import {Shell,PageHead,img,readCart,saveCart,products,money,useLanguage,arabicNames} from "./_shared";
+import {appPath} from "./_shared/data";
+export function Cart(){
+ const {t}=useLanguage();const [cart,setCart]=useState(readCart);
+ const update=(name:string,quantity:number)=>{const next={...cart};if(quantity<1)delete next[name];else next[name]=Math.min(quantity,100);setCart(next);saveCart(next)};
+ const subtotal=Object.entries(cart).reduce((sum,[name,quantity])=>sum+(products.find(product=>product.name===name)?.price||0)*quantity,0);
+ return <Shell className="omb-bag-page"><main><PageHead tag={t("Your bag","سلتك")} title={t("Your little pile of joy.","اختياراتك الحلوة.")} copy=""/><div className="omb-wrap omb-cart-layout"><div>
+  {Object.entries(cart).map(([name,q])=>{const p=products.find(x=>x.name===name);if(!p)return null;return <div className="omb-line" key={name}><img src={img(p.image)} alt={t(name,arabicNames[name])}/><div><h3>{t(name,arabicNames[name])}</h3><span>{q} × {money(p.price)}</span><strong className="omb-price" aria-live="polite">{money(p.price*q)}</strong><div className="omb-quantity"><button onClick={()=>update(name,q-1)} aria-label={`${t("Decrease quantity","تقليل الكمية")} ${t(name,arabicNames[name])}`}>−</button><span>{q}</span><button disabled={q>=100} onClick={()=>update(name,q+1)} aria-label={`${t("Increase quantity","زيادة الكمية")} ${t(name,arabicNames[name])}`}>+</button></div></div><button className="omb-iconbtn" onClick={()=>update(name,0)} aria-label={`${t("Remove","حذف")} ${t(name,arabicNames[name])}`}><Trash2 size={24}/></button></div>})}
+  {!Object.keys(cart).length&&<div className="omb-review"><strong>{t("Your bag is empty.","سلتك فارغة.")}</strong><p>{t("Choose something fresh from our bakery.","اختر مخبوزاتك المفضلة.")}</p><a className="omb-btn" href={appPath("/Shop")}>{t("Browse treats","تصفح المنتجات")}</a></div>}
+ </div><aside className="omb-summary"><div className="omb-eyebrow">{t("Checkout","إتمام الطلب")}</div><h2>{t("Bag summary","ملخص السلة")}</h2><div className="omb-order-totals" aria-live="polite"><div><span>{t("Pieces","عدد القطع")}</span><span>{Object.values(cart).reduce((sum,quantity)=>sum+quantity,0)}</span></div><div className="total"><strong>{t("Subtotal","المجموع الفرعي")}</strong><strong>{money(subtotal)}</strong></div></div><p>{t("Choose delivery or pickup and apply your code at checkout.","اختر التوصيل أو الاستلام وأضف رمز الخصم عند إتمام الطلب.")}</p><a className="omb-btn" href={appPath(Object.keys(cart).length?"/Checkout":"/Shop")}>{Object.keys(cart).length?t("Continue","متابعة"):t("Browse treats","تصفح المنتجات")}</a></aside></div></main></Shell>;
+}

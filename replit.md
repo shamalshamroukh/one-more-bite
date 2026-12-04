@@ -1,10 +1,12 @@
-# [Project name]
+# ONE MORE BITE Bakery
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+An English/Arabic bakery storefront with customer accounts, cart, delivery/pickup checkout, simulated online payments, cash payments and saved order tracking.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `artifacts/one-more-bite: web` — managed storefront workflow, served at `/`
+- `artifacts/api-server: API Server` — managed API workflow, served at `/api`
+- `artifacts/mockup-sandbox: Component Preview Server` — original canvas designs, retained for reference
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
@@ -22,23 +24,30 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/one-more-bite/src/components/bakery/` — approved bakery pages, shared styling, animations and account/checkout UI
+- `artifacts/one-more-bite/public/images/` — supplied bakery photos, transparent logos, ad images and crunch audio
+- `artifacts/api-server/src/routes/bakery.ts` — authenticated profile and order endpoints
+- `lib/db/src/schema/bakery.ts` — customer profiles and orders
+- `lib/api-spec/openapi.yaml` — API contract; regenerate clients after changes
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Clerk owns authentication; only verified-email customers can save profiles or view/place their own orders.
+- First-time guest checkout preserves details during account verification, then saves them to the verified account.
+- Online payment is deliberately simulated: never collect card details or claim real funds were charged.
+- Cash orders are recorded with payment due on delivery/pickup; no external payment gateway or fulfilment notification is connected.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+The approved storefront supports Single/Half Dozen/Dozen selection, persistent browser cart, live totals, delivery or pickup, first-order code WELCOME10, simulated online payment, cash payment, order confirmations and customer-owned order history.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+Preserve the approved layout, branding, colors, typography, imagery and animations. Reuse components and avoid unnecessary redesign/refactoring. Do not show “preview” or “design” labels in customer-facing copy.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+The first-order ad appears only after refreshing the homepage and finishing the actual crunch audio. Browsers can block autoplay; the sound-enable control unlocks playback. Do not replace the audio-end trigger with a timer.
 
 ## Pointers
 

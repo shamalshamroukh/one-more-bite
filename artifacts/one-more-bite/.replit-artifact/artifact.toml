@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "One More Bite Bakery"
+description = "The One More Bite storefront with the approved cream-and-brown bakery design, bilingual menu, email-verified customer accounts, and private order tracking."
+version = "1.0.0"
+id = "artifacts/one-more-bite"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21757
+
+[services.development]
+run = "pnpm --filter @workspace/one-more-bite run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/one-more-bite", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/one-more-bite/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21757"
+BASE_PATH = "/"

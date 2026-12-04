@@ -1,0 +1,8 @@
+.omb .omb-payment-dialog{margin:auto;padding:34px;width:min(460px,calc(100vw - 32px));border:1px solid #d7c1a9;border-radius:28px;background:#fbf7ef;color:#593d2e;box-shadow:0 20px 80px #29170f40}
+.omb .omb-payment-dialog::backdrop{background:#36231799;backdrop-filter:blur(4px)}
+.omb .omb-payment-dialog h2{font-size:32px;margin:12px 0 18px}
+.omb .omb-payment-dialog p{font-size:15px;line-height:1.75}
+.omb .omb-simulated-total{display:block;font-size:30px;margin:24px 0}
+.omb .omb-payment-dialog-actions{display:grid;gap:10px}
+.omb .omb-payment-dialog .omb-btn{width:100%;margin:0}
+@media(max-width:480px){.omb .omb-payment-dialog{padding:26px}.omb .omb-payment-dialog h2{font-size:28px}}

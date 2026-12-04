@@ -1,0 +1,39 @@
+.omb .omb-first-offer{position:relative;max-width:1156px;width:calc(100% - 84px);margin:24px auto}
+.omb .omb-first-offer>a,.omb .omb-first-offer picture{display:block}
+.omb .omb-first-offer img{display:block;width:100%;height:auto;border-radius:26px}
+.omb .omb-offer-close{position:absolute;right:14px;top:14px;display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid #e1cbb8;border-radius:50%;background:#fffaf2;color:#593d2e}
+.omb .omb-offer-close:hover{background:#ead5bd}
+.omb .omb-offer-close:focus-visible{outline:3px solid #593d2e;outline-offset:3px}
+.omb .omb-full-menu{padding-top:0;padding-bottom:90px}
+.omb .omb-full-menu img{display:block;width:100%;height:auto;border-radius:28px;object-fit:contain}
+.omb .omb-brand-description h2{margin-bottom:32px}
+.omb .omb-brand-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.omb .omb-brand-gallery figure:not(.omb-menu-figure) img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:26px}
+.omb .omb-brand-gallery .omb-menu-figure{grid-column:1/-1}
+.omb .omb-brand-gallery .omb-brand-menu{height:auto}
+.omb .omb-footer-socials{display:flex;gap:12px;margin-top:20px}
+.omb .omb-footer-socials button{display:grid;place-items:center;background:#fffaf2;border:1px solid #d6bda5;color:#593d2e;border-radius:50%;width:48px;height:48px;padding:11px}
+.omb .omb-footer-socials button:hover{background:#e9bd66}
+.omb .omb-footer-socials svg{width:24px;height:24px}
+.omb .omb-footer .omb-social-notice{font-size:12px;max-width:230px}
+.omb .omb-promo-code{border-top:1px solid #d4bea5;margin-top:24px;padding-top:22px}
+.omb .omb-promo-code .omb-field{font-size:14px;font-weight:700;margin-bottom:10px}
+.omb .omb-promo-code-entry{display:flex;gap:8px;align-items:stretch}
+.omb .omb-promo-code-entry input{min-width:0;width:100%;border:1px solid #bfa184;padding:12px 15px;border-radius:15px;background:#fffaf2;color:#593d2e;direction:ltr}
+.omb .omb-promo-code-entry .omb-btn{padding:12px 18px;font-size:13px}
+.omb .omb-promo-code p{font-size:12px;margin:12px 0 0;line-height:1.7}
+.omb .omb-promo-code [aria-invalid="true"]{border-color:#a9282d}
+.omb .omb-checkout-bag .omb-discount-row{color:#f2d39b}
+.omb .omb-photo-card img,.omb .omb-line img,.omb .omb-detail-image img,.omb .omb-story-band>img,.omb .omb-editorial>img,.omb .omb-editorial>div>img,.omb .omb-promo>img{border-radius:22px;object-fit:cover}
+.omb .omb-line img{aspect-ratio:1}
+.omb .omb-review-name{display:block;margin-top:22px;font-size:16px;font-weight:700;color:var(--brown)}
+@media(max-width:620px){
+ .omb .omb-first-offer{width:calc(100% - 28px);margin:16px auto}
+ .omb .omb-first-offer img{border-radius:22px}
+ .omb .omb-offer-close{top:10px;right:10px}
+ .omb .omb-full-menu{padding-bottom:55px}
+ .omb .omb-brand-gallery{gap:18px}
+ .omb .omb-brand-gallery figure:not(.omb-menu-figure) img{border-radius:20px}
+ .omb .omb-brand-gallery figcaption{font-size:13px;line-height:1.5}
+ .omb .omb-brand-description h2{margin-bottom:26px}
+}

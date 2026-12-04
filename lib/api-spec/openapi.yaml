@@ -11,6 +11,76 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /bakery/profile:
+    get:
+      operationId: getBakeryProfile
+      summary: Get the verified customer's profile
+      responses:
+        "200":
+          description: Customer profile
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/BakeryCustomer"}
+        default:
+          description: Request failed
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/BakeryError"}
+    put:
+      operationId: saveBakeryProfile
+      summary: Save the signed-in customer's details
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/BakeryCustomerInput"}
+      responses:
+        "200":
+          description: Saved profile
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/BakeryCustomer"}
+        default:
+          description: Request failed
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/BakeryError"}
+  /bakery/orders:
+    get:
+      operationId: listBakeryOrders
+      summary: List only the signed-in customer's orders
+      responses:
+        "200":
+          description: Orders newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/BakeryOrder"}
+        default:
+          description: Request failed
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/BakeryError"}
+    post:
+      operationId: createBakeryOrder
+      summary: Place a pay-on-delivery or pickup order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/BakeryOrderInput"}
+      responses:
+        "201":
+          description: Order received
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/BakeryOrder"}
+        default:
+          description: Request failed
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/BakeryError"}
   /healthz:
     get:
       operationId: healthCheck
@@ -26,6 +96,79 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    BakeryError:
+      type: object
+      required: [error]
+      properties:
+        error: {type: string}
+    BakeryCustomerInput:
+      type: object
+      required: [name, phone, district, area, address, notes]
+      properties:
+        name: {type: string, minLength: 1, maxLength: 100}
+        phone: {type: string, minLength: 6, maxLength: 30}
+        district: {type: string, maxLength: 100}
+        area: {type: string, maxLength: 100}
+        address: {type: string, maxLength: 500}
+        notes: {type: string, maxLength: 1000}
+    BakeryCustomer:
+      type: object
+      required: [id, email, firstOrder, name, phone, district, area, address, notes]
+      properties:
+        id: {type: string}
+        email: {type: string}
+        firstOrder: {type: boolean}
+        name: {type: string}
+        phone: {type: string}
+        district: {type: string}
+        area: {type: string}
+        address: {type: string}
+        notes: {type: string}
+    BakeryOrderItemInput:
+      type: object
+      required: [name, quantity]
+      properties:
+        name: {type: string, minLength: 1, maxLength: 100}
+        quantity: {type: integer, minimum: 1, maximum: 100}
+    BakeryOrderItem:
+      allOf:
+        - {$ref: "#/components/schemas/BakeryOrderItemInput"}
+        - type: object
+          required: [price, image]
+          properties:
+            price: {type: number}
+            image: {type: string}
+    BakeryOrderInput:
+      type: object
+      required: [requestId, profile, items, fulfilment, payment]
+      properties:
+        requestId: {type: string, format: uuid}
+        profile: {$ref: "#/components/schemas/BakeryCustomerInput"}
+        items:
+          type: array
+          minItems: 1
+          maxItems: 30
+          items: {$ref: "#/components/schemas/BakeryOrderItemInput"}
+        fulfilment: {type: string, enum: [Delivery, Pickup]}
+        payment: {type: string, enum: [cash, simulated_online]}
+        promotionCode: {type: string, maxLength: 30}
+    BakeryOrder:
+      type: object
+      required: [id, status, createdAt, updatedAt, fulfilment, paymentStatus, items, subtotal, discount, deliveryFee, total]
+      properties:
+        id: {type: string}
+        status: {type: string, enum: [received, baking, packed, ready, delivered, cancelled]}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+        fulfilment: {type: string, enum: [Delivery, Pickup]}
+        paymentStatus: {type: string, enum: [pay_on_delivery, pay_on_pickup, simulated_paid]}
+        items:
+          type: array
+          items: {$ref: "#/components/schemas/BakeryOrderItem"}
+        subtotal: {type: number}
+        discount: {type: number}
+        deliveryFee: {type: number}
+        total: {type: number}
     HealthStatus:
       type: object
       properties:

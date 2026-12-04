@@ -1,7 +1,9 @@
 import {useCallback,useEffect,useId,useRef,useState} from "react";
 import {CRUNCH_FINISHED_EVENT} from "./events";
+import {useLanguage} from "./language";
 
 export function BiteLogo(){
+ const {t}=useLanguage();
  const audio=useRef<HTMLAudioElement>(null);
  const [stage,setStage]=useState(0);
  const [blocked,setBlocked]=useState(false);
@@ -53,5 +55,6 @@ export function BiteLogo(){
    </button>
   </h1>
   <audio ref={audio} src="/__mockup/images/cookie-crunch.mp3" preload="auto" onEnded={()=>window.dispatchEvent(new Event(CRUNCH_FINISHED_EVENT))}/>
+  {blocked&&<button type="button" className="omb-language" onClick={play}>{t("Enable the crunch sound","فعّل صوت قرمشة الكوكيز")}</button>}
  </>;
 }
