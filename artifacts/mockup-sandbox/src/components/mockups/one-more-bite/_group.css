@@ -25,8 +25,8 @@
 .omb-home .omb-links a[href$="/Home"],.omb-home .omb-mobile-links a[href$="/Home"]{background:var(--brown);color:var(--cream)}
 @media(min-width:621px) and (max-width:950px){.omb-home .omb-nav{grid-template-columns:1fr auto}.omb-home .omb-nav .omb-links{grid-column:1}.omb-home .omb-nav .omb-actions{grid-column:2}.omb-home .omb-nav-plain{display:none}}
 @media(max-width:620px){.omb-home .omb-nav .omb-actions{grid-column:3}.omb-home .omb-mobile-links{gap:5px;justify-content:center;padding:9px 12px}.omb-home .omb-mobile-links a{padding:10px 13px;font-size:11px}}
-.omb-home .omb-hero-logo-only{display:flex;align-items:center;justify-content:center}
-.omb-home .omb-hero-logo-only .omb-hero-brand{width:100%}
+.omb-home .omb-hero-logo-only{display:flex;align-items:center;justify-content:center;background:var(--brown);padding:24px}
+.omb-home .omb-hero-logo-only .omb-hero-brand{width:100%;background:#eee1d0;border-radius:28px}
 .omb-home .omb-logo-crunch{display:block;width:100%;padding:0;border:0;background:none;border-radius:24px;cursor:pointer}
 .omb-home .omb-logo-crunch:focus-visible{outline:3px solid var(--brown);outline-offset:8px}
 .omb-home .omb-logo-art{display:block;position:relative;animation:omb-logo-float 3.6s ease-in-out infinite;will-change:transform}
@@ -41,4 +41,4 @@
 .omb-home .omb-crunch-hint{font-size:11px;letter-spacing:.06em;color:var(--brown);margin-top:-14px}
 @keyframes omb-logo-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-12px) rotate(1deg)}}
 @media(prefers-reduced-motion:reduce){.omb-home .omb-logo-art,.omb-has-bite .omb-cookie-overlay,.omb-cookie-crumbs.is-bitten{animation:none;will-change:auto}.omb-cookie-bite{transition:none}}
-@media(max-width:620px){.omb-home .omb-hero-brand{padding:36px 24px 42px;gap:24px}.omb-home .omb-hero-wordmark{width:min(100%,340px)}}
+@media(max-width:620px){.omb-home .omb-hero-logo-only{padding:14px}.omb-home .omb-hero-logo-only .omb-hero-brand{border-radius:20px}.omb-home .omb-hero-brand{padding:36px 24px 42px;gap:24px}.omb-home .omb-hero-wordmark{width:min(100%,340px)}}
