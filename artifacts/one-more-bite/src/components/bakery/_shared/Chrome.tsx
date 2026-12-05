@@ -10,6 +10,7 @@ import "../_group.css";
 import "../_brand-chrome.css";
 import "../_bilingual.css";
 import "../_offer-refinements.css";
+import "../_responsive.css";
 
 export function Logo(){return <InlineBrand/>}
 function AuthHeaderActions(){

@@ -1,1 +1,1 @@
-- [Bakery design scope](bakery-design-scope.md) — design-only review phase; supplied bakery photography and new cookie-bite logo concepts.
+- [Bakery design scope](bakery-design-scope.md) — approved storefront; bakery photography, cookie-bite branding and first-order promotion requirements.

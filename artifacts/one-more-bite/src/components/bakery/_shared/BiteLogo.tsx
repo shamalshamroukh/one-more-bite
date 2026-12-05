@@ -55,7 +55,7 @@ export function BiteLogo(){
     </span>
    </button>
   </h1>
-  <audio ref={audio} src={img("cookie-crunch.mp3")} preload="auto" onEnded={()=>window.dispatchEvent(new Event(CRUNCH_FINISHED_EVENT))}/>
+  <audio ref={audio} data-bakery-crunch="true" src={img("cookie-crunch.mp3")} preload="auto" onEnded={()=>window.dispatchEvent(new Event(CRUNCH_FINISHED_EVENT))}/>
   {blocked&&<button type="button" className="omb-sound-enable" onClick={play}>{t("Enable the crunch sound","فعّل صوت قرمشة الكوكيز")}</button>}
  </>;
 }

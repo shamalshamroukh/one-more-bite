@@ -10,8 +10,14 @@ export function FirstOrderOffer(){
  const [crunchFinished,setCrunchFinished]=useState(false);
  useEffect(()=>{
   const reveal=()=>setCrunchFinished(true);
+  const player=document.querySelector<HTMLAudioElement>("audio[data-bakery-crunch]");
+  // Reveal after the bite even when autoplay or audio loading is blocked.
+  // If sound is playing normally, its actual ended event still reveals the ad.
+  const fallback=window.setTimeout(()=>{
+   if(!player||player.paused||player.error||player.readyState<3)reveal();
+  },3500);
   window.addEventListener(CRUNCH_FINISHED_EVENT,reveal,{once:true});
-  return()=>window.removeEventListener(CRUNCH_FINISHED_EVENT,reveal);
+  return()=>{window.clearTimeout(fallback);window.removeEventListener(CRUNCH_FINISHED_EVENT,reveal)};
  },[]);
  if(dismissed||!crunchFinished)return null;
  return <aside className="omb-first-offer" aria-label={t("First-order offer","عرض أول طلب")}>

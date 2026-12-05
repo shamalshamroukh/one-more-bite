@@ -1,0 +1,86 @@
+/* Keep the approved desktop design; adapt shared layouts at smaller widths. */
+.omb :where(main,section,article,aside,form,fieldset,figure,.omb-field,.omb-detail-copy){min-width:0}
+.omb .omb-wrap{width:100%}
+.omb img{max-width:100%}
+.omb .omb-field input,.omb .omb-field textarea,.omb .omb-field select{min-width:0;width:100%}
+.omb .omb-tracker-title>div{min-width:0}
+.omb .omb-tracker-title .omb-eyebrow,.omb .omb-account-email{overflow-wrap:anywhere}
+.omb .omb-palette{flex-wrap:wrap}
+.omb .omb-location>svg{flex-shrink:0}
+.omb .omb-location>div{min-width:0;overflow-wrap:anywhere}
+
+@media(max-width:1000px){
+ .omb .omb-wrap,.omb.omb-home-refined .omb-section.omb-wrap{padding-inline:clamp(16px,4vw,32px)}
+ .omb .omb-pagehead.omb-wrap{padding-block:40px 28px}
+ .omb .omb-nav,.omb.omb-home-refined .omb-nav{grid-template-columns:minmax(0,1fr) auto;height:auto;min-height:80px;padding:12px clamp(16px,4vw,32px);gap:12px}
+ .omb .omb-nav>.omb-inline-brand{width:clamp(120px,34vw,195px);max-width:100%;grid-column:1;grid-row:1}
+ .omb .omb-nav .omb-links{display:none}
+ .omb .omb-nav .omb-actions{grid-column:2;grid-row:1;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:min(54vw,300px)}
+ .omb .omb-auth-actions{flex-basis:100%;justify-content:flex-end;flex-wrap:wrap;gap:10px}
+ .omb .omb-iconbtn{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+ .omb .omb-language{min-height:44px}
+ .omb .omb-mobile-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:8px 12px;background:#f0e5d7;white-space:normal}
+ .omb .omb-mobile-links a{min-height:44px;font-size:14px;padding:10px}
+ .omb .omb-heading{flex-wrap:wrap;gap:20px}
+ .omb .omb-shop-tools{flex-wrap:wrap}
+ .omb .omb-search{min-width:0;max-width:100%}
+ .omb.omb-shop .omb-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 18px}
+ .omb.omb-shop .omb-product-title h3{font-size:20px}
+ .omb .omb-cart-layout,.omb.omb-checkout-page .omb-cart-layout{grid-template-columns:minmax(0,1fr);gap:28px}
+ .omb .omb-detail{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+ .omb .omb-brand-gallery img{max-height:70vw}
+}
+
+@media(max-width:850px){
+ .omb .omb-editorial{grid-template-columns:minmax(0,1fr);gap:32px}
+ .omb .omb-editorial>form{width:100%}
+ .omb .omb-detail{grid-template-columns:minmax(0,1fr)}
+ .omb .omb-detail-image{max-width:580px;width:100%;justify-self:center}
+ .omb .omb-story-band{grid-template-columns:minmax(0,1fr)}
+ .omb.omb-home-refined .omb-story-copy h2{white-space:normal}
+ .omb.omb-home-refined .omb-reviews{grid-template-columns:minmax(0,1fr)}
+}
+
+@media(max-width:600px){
+ .omb .omb-pagehead{padding-block:36px 28px}
+ .omb .omb-pagehead h1{font-size:clamp(32px,9vw,44px);overflow-wrap:break-word}
+ .omb .omb-pagehead p{font-size:16px;line-height:1.65}
+ .omb .omb-section{padding-block:48px}
+ .omb.omb-home .omb-hero-logo-only{min-height:0;padding:14px}
+ .omb.omb-home .omb-hero-brand{padding:30px 24px 36px}
+ .omb.omb-home-refined .omb-icon-categories{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+ .omb.omb-home-refined .omb-icon-category{min-width:0;font-size:clamp(12px,3.2vw,18px);text-align:center;gap:12px}
+ .omb.omb-home-refined .omb-home-favourites .omb-heading{align-items:flex-start}
+ .omb.omb-shop .omb-shop-tools{display:grid;gap:14px}
+ .omb.omb-shop .omb-filters{margin:0;gap:8px}
+ .omb.omb-shop .omb-chip{min-height:44px;font-size:13px;padding:10px 14px}
+ .omb.omb-shop .omb-search{width:100%;min-height:46px;font-size:16px}
+ .omb.omb-shop .omb-grid{gap:26px 14px}
+ .omb.omb-shop .omb-product-title h3{font-size:18px;line-height:1.4}
+ .omb.omb-shop .omb-product-title .omb-price{font-size:17px}
+ .omb .omb-product-actions{flex-direction:column}
+ .omb .omb-product-actions .omb-btn,.omb.omb-shop .omb-product-actions .omb-btn{width:100%;min-height:44px;font-size:13px;padding:12px 10px;white-space:normal}
+ .omb .omb-heart{width:40px;height:40px}
+ .omb .omb-summary{padding:24px 18px}
+ .omb .omb-form-grid,.omb.omb-checkout-page .omb-form-grid{grid-template-columns:minmax(0,1fr)}
+ .omb .omb-field{font-size:14px}
+ .omb .omb-field input,.omb .omb-field select,.omb .omb-field textarea{font-size:16px;min-height:46px}
+ .omb .omb-options-row{flex-wrap:wrap}
+ .omb .omb-payment-options .omb-option{flex-basis:100%;flex-direction:row;font-size:13px;min-height:48px}
+ .omb.omb-bag-page .omb-line{grid-template-columns:70px minmax(0,1fr) 36px;gap:10px}
+ .omb.omb-bag-page .omb-line h3{font-size:16px}
+ .omb .omb-line .omb-quantity button{min-width:38px;min-height:44px;padding:8px}
+ .omb .omb-order-tracker{padding:22px 16px}
+ .omb .omb-tracker-title{flex-wrap:wrap}
+ .omb .omb-order-totals>div{flex-wrap:wrap}
+ .omb .omb-promo{padding:28px 20px}
+ .omb .omb-promo>img{width:min(100%,300px);height:auto!important;margin:24px auto 0}
+ .omb .omb-brand-gallery{grid-template-columns:minmax(0,1fr)}
+ .omb .omb-brand-gallery img{max-height:none}
+ .omb .omb-footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+ .omb .omb-footer-grid>div:first-child{grid-column:1/-1}
+ .omb .omb-footer a{overflow-wrap:anywhere}
+ .omb .omb-legal{display:flex;flex-wrap:wrap;gap:8px 16px}
+ .omb .omb-toast{inset-inline:16px;bottom:16px;max-width:calc(100% - 32px)}
+ .omb-sound-enable{max-width:calc(100vw - 32px);white-space:normal;right:16px;bottom:16px}
+}

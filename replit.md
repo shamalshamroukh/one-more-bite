@@ -49,7 +49,7 @@ Do not show Sign In or Track Order in the header on any page, including mobile n
 
 ## Gotchas
 
-The first-order ad appears only after refreshing the homepage and finishing the actual crunch audio. Browsers can block autoplay; the sound-enable control unlocks playback. Do not replace the audio-end trigger with a timer.
+The first-order ad appears only after refreshing the homepage. Normal crunch playback reveals it when the audio finishes. If autoplay/audio loading is blocked, reveal it after the visual bite rather than hiding the promotion indefinitely; keep the sound-enable control available.
 
 ## Pointers
 

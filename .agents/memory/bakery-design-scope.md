@@ -43,4 +43,4 @@ Show the first-order advertisement only after refreshing the homepage and after 
 
 **Why:** The user repeatedly restricted the advertisement to homepage refreshes and clarified that it must follow the crunch sound.
 
-**How to apply:** Wait for actual audio playback to finish, not a timer. If autoplay is blocked, wait for the user to enable the sound. Closing the banner hides it for that load only; never show it on other pages.
+**How to apply:** Normal sound playback reveals the ad after it finishes. The user reiterated that the ad must show on homepage refresh, so blocked audio must not hide it indefinitely; allow a fallback after the visual bite. Closing the banner hides it for that load only; never show it on other pages.
