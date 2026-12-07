@@ -29,6 +29,7 @@ An English/Arabic bakery storefront with customer accounts, cart, delivery/picku
 - `artifacts/api-server/src/routes/bakery.ts` — authenticated profile and order endpoints
 - `lib/db/src/schema/bakery.ts` — customer profiles and orders
 - `lib/api-spec/openapi.yaml` — API contract; regenerate clients after changes
+- `SUPABASE_DATABASE_URL` — secure Supabase Postgres connection used by the API in production; never put it in frontend code
 
 ## Architecture decisions
 
@@ -36,6 +37,7 @@ An English/Arabic bakery storefront with customer accounts, cart, delivery/picku
 - First-time guest checkout preserves details during account verification, then saves them to the verified account.
 - Online payment is deliberately simulated: never collect card details or claim real funds were charged.
 - Cash orders are recorded with payment due on delivery/pickup; no external payment gateway or fulfilment notification is connected.
+- Supabase Postgres is the production target; the Replit managed `DATABASE_URL` is retained as the development source for the one-time bakery data copy.
 
 ## Product
 
