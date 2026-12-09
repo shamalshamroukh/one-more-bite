@@ -44,7 +44,7 @@ export function useAuth(){
 }
 
 export function isVerifiedEmail(user:User|null|undefined){
- return !!user?.email&&!!user.email_confirmed_at;
+ return !!user?.email&&!!(user.email_confirmed_at||user.confirmed_at);
 }
 
 export function getAuthCallbackUrl(nextPath:string){

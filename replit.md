@@ -11,7 +11,7 @@ An English/Arabic bakery storefront with customer accounts, cart, delivery/picku
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Required env: `SUPABASE_DATABASE_URL` for the API database; `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` for Supabase Auth. The publishable key is non-privileged; never expose a service-role key or database URL.
 
 ## Stack
 
@@ -31,12 +31,14 @@ An English/Arabic bakery storefront with customer accounts, cart, delivery/picku
 - `lib/db/src/schema/bakery-products.ts` — bilingual Supabase product catalog
 - `lib/db/src/seed-bakery-products.ts` — idempotent initial catalog seed; storefront product data is fetched from the public API
 - `lib/api-spec/openapi.yaml` — API contract; regenerate clients after changes
-- `SUPABASE_DATABASE_URL` — secure Supabase Postgres connection used by the API in production; never put it in frontend code
+- `SUPABASE_DATABASE_URL` — secure Supabase Postgres connection used by the API; never put it in frontend code
+- `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` — Supabase Auth URL and public key; the key is stored in Replit Secrets and is intentionally used by the browser
 - `USE_SUPABASE_DATABASE=true` — development database selector; currently enabled after the verified Supabase data copy
 
 ## Architecture decisions
 
-- Clerk owns authentication; only verified-email customers can save profiles or view/place their own orders.
+- Supabase Auth owns authentication; the API verifies access tokens and only verified-email customers can save profiles or view/place their own data.
+- Legacy customer profiles and orders keep their original IDs and link to Supabase users only after Supabase verifies the same email address.
 - First-time guest checkout preserves details during account verification, then saves them to the verified account.
 - Online payment is deliberately simulated: never collect card details or claim real funds were charged.
 - Cash orders are recorded with payment due on delivery/pickup; no external payment gateway or fulfilment notification is connected.
@@ -51,7 +53,7 @@ The approved storefront supports Single/Half Dozen/Dozen selection, persistent b
 
 Preserve the approved layout, branding, colors, typography, imagery and animations. Reuse components and avoid unnecessary redesign/refactoring. Do not show “preview” or “design” labels in customer-facing copy.
 
-Do not show Sign In or Track Order in the header on any page, including mobile navigation.
+Show Login and Sign Up in the header when logged out, and the signed-in user's name/email, Account, and Log out when authenticated. Do not show Track Order in the header.
 
 ## Gotchas
 

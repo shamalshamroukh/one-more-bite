@@ -1,4 +1,4 @@
-import {useState,type FormEvent, type ReactNode} from "react";
+import {useEffect,useState,type FormEvent, type ReactNode} from "react";
 import {useLocation} from "wouter";
 import {useLanguage} from "./_shared/language";
 import {getAuthCallbackUrl,getSafeAuthNext,isVerifiedEmail,supabase,useAuth} from "./_shared/auth";
@@ -27,10 +27,12 @@ export function SignInPage(){
  const onSubmit=async(event:FormEvent<HTMLFormElement>)=>{
   event.preventDefault();setPending(true);setError("");setStatus("");
   const form=new FormData(event.currentTarget);
-  const {error:signInError}=await supabase.auth.signInWithPassword({email:String(form.get("email")||"").trim(),password:String(form.get("password")||"")});
-  setPending(false);
-  if(signInError){setError(t("We could not sign you in. Check your email and password, then try again.","تعذر تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة المرور ثم حاول مجدداً."));return}
-  setLocation(next);
+  try{
+   const {error:signInError}=await supabase.auth.signInWithPassword({email:String(form.get("email")||"").trim(),password:String(form.get("password")||"")});
+   if(signInError){setError(t("We could not sign you in. Check your email and password, then try again.","تعذر تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة المرور ثم حاول مجدداً."));return}
+   setLocation(next);
+  }catch{setError(t("The account service is unavailable. Please try again.","خدمة الحساب غير متاحة حالياً. حاول مجدداً."))}
+  finally{setPending(false)}
  };
  return <AuthFrame><div className="omb-eyebrow">{t("Welcome back","مرحباً بعودتك")}</div><h1>{t("Log in to your account","سجّل الدخول إلى حسابك")}</h1>
   <form className="omb-auth-form" onSubmit={onSubmit}><label className="omb-auth-field">{t("Email address","البريد الإلكتروني")}<input type="email" name="email" autoComplete="email" required/></label><label className="omb-auth-field">{t("Password","كلمة المرور")}<input type="password" name="password" autoComplete="current-password" required/></label><AuthFeedback error={error} status={status}/><button className="omb-btn" type="submit" disabled={pending}>{pending?t("Signing in…","جارٍ تسجيل الدخول…"):t("Log in","تسجيل الدخول")}</button></form>
@@ -51,14 +53,16 @@ export function SignUpPage(){
   const name=String(form.get("name")||"").trim();
   const email=String(form.get("email")||"").trim();
   const password=String(form.get("password")||"");
-  const {data,error:signUpError}=await supabase.auth.signUp({
-   email,password,
-   options:{data:{full_name:name},emailRedirectTo:getAuthCallbackUrl(next)},
-  });
-  setPending(false);
-  if(signUpError){setError(t("We could not create your account. Check your details and try again.","تعذر إنشاء الحساب. تحقق من بياناتك ثم حاول مجدداً."));return}
-  if(data.session&&isVerifiedEmail(data.user)){setLocation(next);return}
-  setStatus(t("Check your email for a verification link. Your saved checkout will remain on this device until you verify.","تحقق من بريدك الإلكتروني لفتح رابط التفعيل. ستبقى بيانات طلبك المحفوظة على هذا الجهاز حتى التحقق."));
+  try{
+   const {data,error:signUpError}=await supabase.auth.signUp({
+    email,password,
+    options:{data:{full_name:name},emailRedirectTo:getAuthCallbackUrl(next)},
+   });
+   if(signUpError){setError(t("We could not create your account. Check your details and try again.","تعذر إنشاء الحساب. تحقق من بياناتك ثم حاول مجدداً."));return}
+   if(data.session&&isVerifiedEmail(data.user)){setLocation(next);return}
+   setStatus(t("Check your email for a verification link. Your saved checkout will remain on this device until you verify.","تحقق من بريدك الإلكتروني لفتح رابط التفعيل. ستبقى بيانات طلبك المحفوظة على هذا الجهاز حتى التحقق."));
+  }catch{setError(t("The account service is unavailable. Please try again.","خدمة الحساب غير متاحة حالياً. حاول مجدداً."))}
+  finally{setPending(false)}
  };
  return <AuthFrame><div className="omb-eyebrow">{t("A little more personal","حسابك يقرّبنا أكثر")}</div><h1>{t("Create your account","أنشئ حسابك")}</h1>
   {new URLSearchParams(window.location.search).get("flow")==="checkout"&&<p className="omb-auth-note">{t("Verify your email to keep your order details and tracking together. Existing bakery records are linked only when the verified email matches.","تحقق من بريدك لحفظ تفاصيل الطلب وتتبعها. نربط السجلات السابقة فقط عند تطابق البريد الموثق.")}</p>}
@@ -72,10 +76,12 @@ export function ForgotPasswordPage(){
  const onSubmit=async(event:FormEvent<HTMLFormElement>)=>{
   event.preventDefault();setPending(true);setError("");setStatus("");
   const email=String(new FormData(event.currentTarget).get("email")||"").trim();
-  const {error:resetError}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:getAuthCallbackUrl("/reset-password")});
-  setPending(false);
-  if(resetError){setError(t("We could not send a reset link. Please try again shortly.","تعذر إرسال رابط إعادة التعيين. حاول مجدداً بعد قليل."));return}
-  setStatus(t("If this email has an account, a password reset link is on its way.","إذا كان لهذا البريد حساب، فسيصلك رابط إعادة تعيين كلمة المرور."));
+  try{
+   const {error:resetError}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:getAuthCallbackUrl("/reset-password")});
+   if(resetError){setError(t("We could not send a reset link. Please try again shortly.","تعذر إرسال رابط إعادة التعيين. حاول مجدداً بعد قليل."));return}
+   setStatus(t("If this email has an account, a password reset link is on its way.","إذا كان لهذا البريد حساب، فسيصلك رابط إعادة تعيين كلمة المرور."));
+  }catch{setError(t("The account service is unavailable. Please try again.","خدمة الحساب غير متاحة حالياً. حاول مجدداً."))}
+  finally{setPending(false)}
  };
  return <AuthFrame><div className="omb-eyebrow">{t("Account help","مساعدة الحساب")}</div><h1>{t("Reset your password","إعادة تعيين كلمة المرور")}</h1><p>{t("We will email you a secure link to choose a new password.","سنرسل إليك رابطاً آمناً لاختيار كلمة مرور جديدة.")}</p><form className="omb-auth-form" onSubmit={onSubmit}><label className="omb-auth-field">{t("Email address","البريد الإلكتروني")}<input name="email" type="email" autoComplete="email" required/></label><AuthFeedback error={error} status={status}/><button className="omb-btn" type="submit" disabled={pending}>{pending?t("Sending…","جارٍ الإرسال…"):t("Send reset link","إرسال رابط التعيين")}</button></form><p className="omb-auth-switch"><a href={appPath("/sign-in")}>{t("Back to log in","العودة لتسجيل الدخول")}</a></p></AuthFrame>;
 }
@@ -86,11 +92,13 @@ export function ResetPasswordPage(){
  const onSubmit=async(event:FormEvent<HTMLFormElement>)=>{
   event.preventDefault();setPending(true);setError("");setStatus("");
   const password=String(new FormData(event.currentTarget).get("password")||"");
-  const {error:updateError}=await supabase.auth.updateUser({password});
-  setPending(false);
-  if(updateError){setError(t("Your password could not be updated. Request a fresh reset link and try again.","تعذر تحديث كلمة المرور. اطلب رابطاً جديداً ثم حاول مجدداً."));return}
-  setStatus(t("Your password has been updated.","تم تحديث كلمة المرور."));
-  window.setTimeout(()=>setLocation("/account"),700);
+  try{
+   const {error:updateError}=await supabase.auth.updateUser({password});
+   if(updateError){setError(t("Your password could not be updated. Request a fresh reset link and try again.","تعذر تحديث كلمة المرور. اطلب رابطاً جديداً ثم حاول مجدداً."));return}
+   setStatus(t("Your password has been updated.","تم تحديث كلمة المرور."));
+   window.setTimeout(()=>setLocation("/account"),700);
+  }catch{setError(t("The account service is unavailable. Please try again.","خدمة الحساب غير متاحة حالياً. حاول مجدداً."))}
+  finally{setPending(false)}
  };
  if(isLoading)return <AuthFrame><div className="omb-auth-loading"/></AuthFrame>;
  if(!user)return <AuthFrame><div className="omb-eyebrow">{t("Account help","مساعدة الحساب")}</div><h1>{t("This reset link is no longer valid","انتهت صلاحية رابط التعيين")}</h1><p>{t("Request a fresh password reset email to continue.","اطلب رسالة جديدة لإعادة تعيين كلمة المرور.")}</p><a className="omb-btn" href={appPath("/forgot-password")}>{t("Request a new link","طلب رابط جديد")}</a></AuthFrame>;
@@ -100,7 +108,8 @@ export function ResetPasswordPage(){
 export function AuthCallbackPage(){
  const {t}=useLanguage();const {user,session,isLoading}=useAuth();const [,setLocation]=useLocation();
  const target=getSafeAuthNext("/account");
- if(!isLoading&&user&&session&&isVerifiedEmail(user)){setLocation(target);return null}
+ useEffect(()=>{if(!isLoading&&user&&session&&isVerifiedEmail(user))setLocation(target)},[isLoading,user?.id,session?.access_token,target,setLocation]);
+ if(!isLoading&&user&&session&&isVerifiedEmail(user))return null;
  if(isLoading)return <AuthFrame><div className="omb-auth-loading" aria-label={t("Verifying your email…","جارٍ التحقق من بريدك…")}/></AuthFrame>;
  return <AuthFrame><div className="omb-eyebrow">{t("Account verification","تأكيد الحساب")}</div><h1>{t("Your email link could not be verified","تعذر التحقق من رابط البريد")}</h1><p>{t("The link may have expired. Sign in or request a new verification email.","ربما انتهت صلاحية الرابط. سجّل الدخول أو اطلب رسالة تحقق جديدة.")}</p><a className="omb-btn" href={appPath("/sign-in")}>{t("Log in","تسجيل الدخول")}</a></AuthFrame>;
 }

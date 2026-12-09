@@ -1,7 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Tajawal:wght@400;500;700;800&display=swap');
-@layer theme, base, clerk, components, utilities;
+@layer theme, base, components, utilities;
 @import 'tailwindcss';
-@import '@clerk/themes/shadcn.css';
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
 
@@ -329,11 +328,30 @@
 .omb-auth-backdrop span{font:600 clamp(35px,5vw,62px)/.95 'Fraunces',serif;letter-spacing:-.06em}
 .omb-auth-backdrop p{font-size:15px;color:#806f62}
 .omb-auth-content{width:min(100%,520px)}
+.omb-auth-card{padding:clamp(24px,4vw,38px);border:1px solid #e3d4c2;border-radius:24px;background:#fffaf2;box-shadow:0 18px 50px #593d2e12}
+.omb-auth-card h1{margin:8px 0 12px;color:#553b2d;font:600 clamp(28px,4vw,38px)/1.12 'Fraunces',serif}
+.omb-auth-card>p{color:#806f62;line-height:1.6}
+.omb-auth-form{display:grid;gap:16px;margin-top:22px}
+.omb-auth-field{display:grid;gap:7px;color:#553b2d;font-size:13px;font-weight:700}
+.omb-auth-field input{width:100%;min-height:48px;padding:12px 14px;border:1px solid #ddcdb8;border-radius:12px;background:#fffdf9;color:#553b2d;font:500 15px 'DM Sans',sans-serif}
+.omb-auth-field input:focus{outline:2px solid #b43831;outline-offset:2px}
+.omb-auth-field small{color:#806f62;font-size:12px;font-weight:400}
+.omb-auth-card .omb-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:14px 22px;border:1px solid #553b2d;border-radius:999px;background:#553b2d;color:#fbf7ef!important;font:700 14px 'DM Sans',sans-serif;letter-spacing:.04em;text-decoration:none;cursor:pointer;transition:transform .2s,background .2s}
+.omb-auth-card .omb-btn:hover{transform:translateY(-2px);background:#78533b}
+.omb-auth-card .omb-btn:disabled{opacity:.65;cursor:wait;transform:none}
+.omb-auth-form>.omb-btn{width:100%;justify-content:center;border-radius:999px}
+.omb-auth-secondary{display:inline-block;margin-top:14px;color:#8d332d;font-size:13px;font-weight:700;text-decoration:none}
+.omb-auth-switch{margin:22px 0 0;color:#806f62;font-size:13px}
+.omb-auth-switch a{color:#8d332d;font-weight:700;text-decoration:none}
+.omb-auth-error,.omb-auth-status{padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.55}
+.omb-auth-error{background:#f8e8e4;color:#8c292d}
+.omb-auth-status{background:#edf3e8;color:#426b4a}
 .omb-auth-note{max-width:440px;margin:0 auto 18px;padding:15px 18px;border:1px solid #e1d1bd;border-radius:14px;background:#fff9f0;color:#634b3a;font-size:14px;line-height:1.55}
 .omb-sound-enable{position:fixed;z-index:100;right:22px;bottom:22px;padding:9px 15px;border:0;border-radius:999px;background:#593d2e;color:#fffaf2;font:600 12px 'DM Sans',sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 4px 14px #593d2e24}
 .omb-auth-actions{display:flex;align-items:center;gap:12px;white-space:nowrap;font-size:12px;font-weight:700}
 .omb-auth-actions a,.omb-auth-actions button{color:inherit;text-decoration:none}
 .omb-auth-actions button{border:0;background:transparent;font:inherit;cursor:pointer}
+.omb-auth-user{max-width:170px;overflow:hidden;text-overflow:ellipsis}
 .omb-account-link{font-size:12px;font-weight:700;white-space:nowrap}
 .omb-auth-loading{display:inline-block;width:45px;height:12px;border-radius:12px;background:#e8dccb;animation:omb-pulse 1.1s ease-in-out infinite alternate}
 .omb-sign-tracking{margin-inline-start:auto}
@@ -363,10 +381,13 @@
  .omb-auth-page{flex-direction:column;gap:22px;padding:36px 18px}
  .omb-auth-backdrop{text-align:center}
  .omb-auth-backdrop span{font-size:42px}
+ .omb-auth-content{width:100%}
+ .omb-auth-card{padding:24px 18px}
  .omb-customer-form{padding:22px 18px}
  .omb-sign-in{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
  .omb-sign-tracking{flex-basis:100%;margin-inline-start:0}
  .omb .omb-actions>.omb-account-link{display:none}
+ .omb-auth-user{display:none}
 }
 
 /**

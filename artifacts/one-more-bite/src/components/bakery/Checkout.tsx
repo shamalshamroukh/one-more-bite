@@ -1,5 +1,4 @@
 import {useEffect,useMemo,useRef,useState,type FormEvent} from "react";
-import {useUser} from "@clerk/react";
 import {useQueryClient} from "@tanstack/react-query";
 import {useCreateBakeryOrder,getGetBakeryProfileQueryKey,getListBakeryOrdersQueryKey,useGetBakeryProfile,useSaveBakeryProfile} from "@workspace/api-client-react";
 import type {BakeryCustomerInput,BakeryOrder,BakeryOrderInputFulfilment} from "@workspace/api-client-react";
@@ -9,6 +8,7 @@ import {SignInPreview} from "./_shared/SignInPreview";
 import {OrderTracker} from "./_shared/OrderTracker";
 import {appPath} from "./_shared/data";
 import {SimulatedPayment} from "./_shared/SimulatedPayment";
+import {isVerifiedEmail,useAuth} from "./_shared/auth";
 
 type CheckoutDraft={profile:BakeryCustomerInput;email:string;fulfilment:BakeryOrderInputFulfilment;cart:Record<string,number>;promotionCode:string;requestId:string;payment?:"cash"|"simulated_online"};
 const draftKey="omb-checkout-draft";
@@ -17,7 +17,7 @@ function readDraft():Partial<CheckoutDraft>{try{return JSON.parse(sessionStorage
 function apiError(error:unknown,fallback:string){if(error&&typeof error==="object"&&"data" in error){const data=(error as {data?:{error?:unknown}}).data;if(typeof data?.error==="string")return data.error;}return fallback;}
 
 export function Checkout(){
- const {language,t}=useLanguage();const {data:products=[],isLoading:productsLoading,isError:productsError}=useBakeryProducts();const {isLoaded,user}=useUser();const [,setLocation]=useLocation();const queryClient=useQueryClient();
+ const {language,t}=useLanguage();const {data:products=[],isLoading:productsLoading,isError:productsError}=useBakeryProducts();const {isLoading:authLoading,user}=useAuth();const [,setLocation]=useLocation();const queryClient=useQueryClient();
  const [cart,setCart]=useState<Record<string,number>>(()=>readCart());
  const [fulfil,setFulfil]=useState<BakeryOrderInputFulfilment>(()=>readDraft().fulfilment||"Delivery");
  const [profile,setProfile]=useState<BakeryCustomerInput>(()=>({...blankProfile,...readDraft().profile}));
@@ -32,10 +32,10 @@ export function Checkout(){
  const requestId=useRef(readDraft().requestId||crypto.randomUUID());
  const [placedOrder,setPlacedOrder]=useState<BakeryOrder|null>(null);
  const [formError,setFormError]=useState("");
- const verified=user?.primaryEmailAddress?.verification.status==="verified";
- const profileQuery=useGetBakeryProfile({query:{enabled:isLoaded&&!!user&&verified,queryKey:getGetBakeryProfileQueryKey()},request:{credentials:"include"}});
- const saveProfile=useSaveBakeryProfile({request:{credentials:"include"}});
- const createOrder=useCreateBakeryOrder({request:{credentials:"include"}});
+ const verified=isVerifiedEmail(user);
+ const profileQuery=useGetBakeryProfile({query:{enabled:!authLoading&&!!user&&verified,queryKey:getGetBakeryProfileQueryKey()}});
+ const saveProfile=useSaveBakeryProfile();
+ const createOrder=useCreateBakeryOrder();
  const items=useMemo(()=>Object.entries(cart).filter(([,quantity])=>quantity>0).map(([name,quantity])=>({name,quantity})),[cart]);
  const restoredDraftSaved=useRef(false);
  const subtotal=items.reduce((sum,item)=>sum+(products.find(product=>product.name===item.name)?.price||0)*item.quantity,0);
@@ -47,7 +47,7 @@ export function Checkout(){
 
  useEffect(()=>{
   const draft=readDraft();
-  if(restoredDraftSaved.current||!verified||!user||!draft.profile||draft.email?.toLowerCase()!==user.primaryEmailAddress?.emailAddress.toLowerCase())return;
+  if(restoredDraftSaved.current||!verified||!user||!draft.profile||draft.email?.toLowerCase()!==user.email?.toLowerCase())return;
   if(!draft.profile.name.trim()||draft.profile.phone.replace(/\D/g,"").length<8)return;
   restoredDraftSaved.current=true;
   saveProfile.mutate({data:draft.profile},{onSuccess:saved=>queryClient.setQueryData(getGetBakeryProfileQueryKey(),saved),onError:error=>setFormError(apiError(error,t("Your details could not be saved. Please try again.","تعذر حفظ بياناتك. حاول مجدداً.")))});
@@ -71,7 +71,7 @@ export function Checkout(){
   if(submitting.current)return;
   if(productsLoading||productsError||missingProducts){setFormError(t("Product details are still loading or unavailable. Please refresh and try again.","تفاصيل المنتجات غير جاهزة أو غير متاحة. يرجى تحديث الصفحة والمحاولة مجدداً."));return;}
   if(!items.length){setFormError(t("Your bag is empty. Add a pastry before checkout.","سلتك فارغة. أضف مخبوزات قبل إتمام الطلب."));return;}
-  if(!isLoaded){setFormError(t("Checking your account…","جارٍ التحقق من حسابك…"));return;}
+  if(authLoading){setFormError(t("Checking your account…","جارٍ التحقق من حسابك…"));return;}
   if(!user||!verified){
    if(!user&&!email.trim()){setFormError(t("Enter your email address to continue.","أدخل بريدك الإلكتروني للمتابعة."));return;}
    if(!profile.name.trim()){setFormError(t("Enter your full name to continue.","أدخل اسمك الكامل للمتابعة."));return;}
@@ -103,7 +103,7 @@ export function Checkout(){
   <SignInPreview/><div className="omb-eyebrow">{t("Your details","بياناتك")}</div><div className="omb-form-grid">
    <label className="omb-field full">{t("Full name","الاسم الكامل")}<input value={profile.name} onChange={e=>update("name",e.target.value)} required autoComplete="name" placeholder={t("Your name","اسمك")}/></label>
    <label className="omb-field">{t("Phone number","رقم الهاتف")}<input type="tel" value={profile.phone} onChange={e=>update("phone",e.target.value)} autoComplete="tel" placeholder="+965"/></label>
-   <label className="omb-field">{t("Email address","البريد الإلكتروني")}<input type="email" value={user?.primaryEmailAddress?.emailAddress||email} onChange={e=>{setDraftTouched(true);setEmail(e.target.value)}} readOnly={!!user} required autoComplete="email" placeholder="you@example.com"/></label>
+   <label className="omb-field">{t("Email address","البريد الإلكتروني")}<input type="email" value={user?.email||email} onChange={e=>{setDraftTouched(true);setEmail(e.target.value)}} readOnly={!!user} required autoComplete="email" placeholder="you@example.com"/></label>
   </div>
   {!user&&<p className="omb-auth-explanation">{t("An account is created to verify your email and keep your order details and tracking together. Your bag and these details will be restored after verification.","سيتم إنشاء حساب للتحقق من بريدك الإلكتروني وحفظ تفاصيل الطلب وتتبعها. ستُستعاد سلتك وبياناتك بعد التحقق.")}</p>}
   {user&&!verified&&<p role="status" className="omb-auth-explanation">{t("Email verification is required before an order can be placed. Your checkout is saved while you verify.","يلزم التحقق من البريد الإلكتروني قبل إرسال الطلب. سنحفظ تفاصيل طلبك أثناء التحقق.")}</p>}

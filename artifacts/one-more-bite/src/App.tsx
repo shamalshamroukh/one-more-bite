@@ -17,12 +17,9 @@ import {AccountPage,OrdersPage} from "@/components/bakery/CustomerPages";
 import {FavoritesPage} from "@/components/bakery/FavoritesPage";
 import {AuthCallbackPage,ForgotPasswordPage,ResetPasswordPage,SignInPage,SignUpPage} from "@/components/bakery/AuthPages";
 import {AuthProvider,useAuth} from "@/components/bakery/_shared/auth";
-import {useLanguage} from "@/components/bakery/_shared/language";
 
 const queryClient=new QueryClient();
 const basePath=import.meta.env.BASE_URL.replace(/\/$/,"");
-
-function stripBase(path:string){return basePath&&path.startsWith(basePath)?path.slice(basePath.length)||"/":path;}
 
 function HomeRedirect(){const {user,isLoading}=useAuth();if(isLoading)return null;return user?<Redirect to="/account"/>:<Home/>;}
 function ProtectedAccount(){const {user,isLoading}=useAuth();if(isLoading)return <div className="omb-auth-loading"/>;return user?<AccountPage/>:<Redirect to={`/sign-in?next=${encodeURIComponent("/account")}`}/>;}

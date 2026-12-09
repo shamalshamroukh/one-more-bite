@@ -8,7 +8,7 @@ import {priceBakeryOrder} from "../lib/bakery-pricing";
 const router:IRouter=Router();
 type Customer=typeof bakeryCustomers.$inferSelect;
 type Order=typeof bakeryOrders.$inferSelect;
-type AuthUser={id:string;email?:string|null;email_confirmed_at?:string|null;user_metadata?:Record<string,unknown>};
+type AuthUser={id:string;email?:string|null;email_confirmed_at?:string|null;confirmed_at?:string|null;user_metadata?:Record<string,unknown>};
 const supabaseUrl=process.env.VITE_SUPABASE_URL;
 const supabasePublishableKey=process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 router.use("/bakery",rateLimit({windowMs:60_000,limit:90,keyGenerator:req=>ipKeyGenerator(req.ip||"unknown"),standardHeaders:"draft-8",legacyHeaders:false,message:{error:"Too many requests. Please try again shortly."}}));
@@ -40,11 +40,12 @@ router.get("/bakery/products",async(_req,res):Promise<void>=>{
  }))));
 });
 async function linkVerifiedCustomer(user:AuthUser):Promise<Customer>{
- if(!user.email)throw new Error("A verified email address is required.");
+ const email=user.email;
+ if(!email)throw new Error("A verified email address is required.");
  return db.transaction(async tx=>{
   const [alreadyLinked]=await tx.select().from(bakeryCustomers).where(eq(bakeryCustomers.userId,user.id)).for("update");
   if(alreadyLinked)return alreadyLinked;
-  const matches=await tx.select().from(bakeryCustomers).where(sql`lower(${bakeryCustomers.email}) = lower(${user.email})`).for("update");
+  const matches=await tx.select().from(bakeryCustomers).where(sql`lower(${bakeryCustomers.email}) = lower(${email})`).for("update");
   if(matches.length>1)throw new Error("This email matches more than one legacy profile. Please contact the bakery to link the account safely.");
   const match=matches[0];
   if(match){
@@ -59,7 +60,7 @@ async function linkVerifiedCustomer(user:AuthUser):Promise<Customer>{
   const [created]=await tx.insert(bakeryCustomers).values({
    id:user.id,
    userId:user.id,
-   email:user.email,
+   email,
    name:typeof metadataName==="string"?metadataName.slice(0,100):"",
   }).onConflictDoNothing({target:bakeryCustomers.id}).returning();
   if(created)return created;
@@ -76,7 +77,7 @@ router.use("/bakery",async(req:Request,res:Response,next:NextFunction):Promise<v
   const verification=await fetch(`${supabaseUrl.replace(/\/+$/,"")}/auth/v1/user`,{headers:{apikey:supabasePublishableKey,authorization:`Bearer ${token}`}});
   if(!verification.ok){res.status(401).json({error:"Your session is invalid or expired. Please sign in again."});return}
   const user=await verification.json() as AuthUser;
-  if(!user.id||!user.email||!user.email_confirmed_at){res.status(403).json({error:"Please verify your email before continuing."});return}
+  if(!user.id||!user.email||!(user.email_confirmed_at||user.confirmed_at)){res.status(403).json({error:"Please verify your email before continuing."});return}
   const customer=await linkVerifiedCustomer(user);
   res.locals.authUser=user;
   res.locals.customer=customer;
