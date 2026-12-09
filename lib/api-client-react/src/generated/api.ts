@@ -30,6 +30,7 @@ import type {
   BakeryError,
   BakeryOrder,
   BakeryOrderInput,
+  BakeryProduct,
   HealthStatus
 } from './api.schemas';
 
@@ -59,6 +60,107 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListBakeryProductsUrl = () => {
+
+
+
+
+  return `/api/bakery/products`
+}
+
+/**
+ * @summary List active products in English and Arabic
+ */
+export const listBakeryProducts = async ( options?: Parameters<typeof customFetch>[1]): Promise<BakeryProduct[]> => {
+
+  return customFetch<BakeryProduct[]>(getListBakeryProductsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListBakeryProductsQueryKey = () => {
+    return [
+    `/api/bakery/products`
+    ] as const;
+    }
+
+
+export const getListBakeryProductsQueryOptions = <TData = Awaited<ReturnType<typeof listBakeryProducts>>, TError = ErrorType<BakeryError>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBakeryProducts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListBakeryProductsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listBakeryProducts>>> = ({ signal }) => listBakeryProducts({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listBakeryProducts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListBakeryProductsQueryResult = NonNullable<Awaited<ReturnType<typeof listBakeryProducts>>>
+export type ListBakeryProductsQueryError = ErrorType<BakeryError>
+
+
+export function useListBakeryProducts<TData = Awaited<ReturnType<typeof listBakeryProducts>>, TError = ErrorType<BakeryError>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBakeryProducts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listBakeryProducts>>,
+          TError,
+          Awaited<ReturnType<typeof listBakeryProducts>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListBakeryProducts<TData = Awaited<ReturnType<typeof listBakeryProducts>>, TError = ErrorType<BakeryError>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBakeryProducts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listBakeryProducts>>,
+          TError,
+          Awaited<ReturnType<typeof listBakeryProducts>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListBakeryProducts<TData = Awaited<ReturnType<typeof listBakeryProducts>>, TError = ErrorType<BakeryError>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBakeryProducts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List active products in English and Arabic
+ */
+
+export function useListBakeryProducts<TData = Awaited<ReturnType<typeof listBakeryProducts>>, TError = ErrorType<BakeryError>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBakeryProducts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListBakeryProductsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetBakeryProfileUrl = () => {
 

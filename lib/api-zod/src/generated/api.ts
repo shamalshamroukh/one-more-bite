@@ -9,6 +9,30 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary List active products in English and Arabic
+ */
+
+
+
+
+export const ListBakeryProductsResponseItem = zod.object({
+  "slug": zod.string(),
+  "name": zod.string(),
+  "nameAr": zod.string(),
+  "description": zod.string(),
+  "descriptionAr": zod.string(),
+  "category": zod.string(),
+  "categoryAr": zod.string(),
+  "image": zod.string(),
+  "price": zod.number(),
+  "quantityOptions": zod.array(zod.int().min(1)).min(1),
+  "isFeatured": zod.boolean(),
+  "featuredOrder": zod.int().nullable()
+})
+export const ListBakeryProductsResponse = zod.array(ListBakeryProductsResponseItem)
+
+
+/**
  * @summary Get the verified customer's profile
  */
 export const GetBakeryProfileResponse = zod.object({

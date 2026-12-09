@@ -9,6 +9,26 @@ export interface BakeryError {
   error: string;
 }
 
+export interface BakeryProduct {
+  slug: string;
+  name: string;
+  nameAr: string;
+  description: string;
+  descriptionAr: string;
+  category: string;
+  categoryAr: string;
+  image: string;
+  price: number;
+  /**
+     * @minItems 1
+     * @items.minimum 1
+     */
+  quantityOptions: number[];
+  isFeatured: boolean;
+  /** @nullable */
+  featuredOrder: number | null;
+}
+
 export interface BakeryCustomerInput {
   /**
      * @minLength 1

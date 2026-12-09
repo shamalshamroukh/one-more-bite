@@ -11,6 +11,23 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /bakery/products:
+    get:
+      operationId: listBakeryProducts
+      summary: List active products in English and Arabic
+      responses:
+        "200":
+          description: Active bakery products in display order
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/BakeryProduct"}
+        default:
+          description: Request failed
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/BakeryError"}
   /bakery/profile:
     get:
       operationId: getBakeryProfile
@@ -101,6 +118,25 @@ components:
       required: [error]
       properties:
         error: {type: string}
+    BakeryProduct:
+      type: object
+      required: [slug, name, nameAr, description, descriptionAr, category, categoryAr, image, price, quantityOptions, isFeatured, featuredOrder]
+      properties:
+        slug: {type: string}
+        name: {type: string}
+        nameAr: {type: string}
+        description: {type: string}
+        descriptionAr: {type: string}
+        category: {type: string}
+        categoryAr: {type: string}
+        image: {type: string}
+        price: {type: number}
+        quantityOptions:
+          type: array
+          minItems: 1
+          items: {type: integer, minimum: 1}
+        isFeatured: {type: boolean}
+        featuredOrder: {type: ["integer", "null"]}
     BakeryCustomerInput:
       type: object
       required: [name, phone, district, area, address, notes]

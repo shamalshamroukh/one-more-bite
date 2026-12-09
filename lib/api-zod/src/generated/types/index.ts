@@ -18,4 +18,5 @@ export * from './bakeryOrderItem';
 export * from './bakeryOrderItemInput';
 export * from './bakeryOrderPaymentStatus';
 export * from './bakeryOrderStatus';
+export * from './bakeryProduct';
 export * from './healthStatus';

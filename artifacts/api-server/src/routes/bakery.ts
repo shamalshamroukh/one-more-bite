@@ -2,8 +2,8 @@ import {Router,type IRouter,type Request,type Response,type NextFunction} from "
 import {clerkClient,getAuth} from "@clerk/express";
 import {rateLimit,ipKeyGenerator} from "express-rate-limit";
 import {and,eq,desc,count} from "drizzle-orm";
-import {db,bakeryCustomers,bakeryOrders} from "@workspace/db";
-import {SaveBakeryProfileBody,GetBakeryProfileResponse,SaveBakeryProfileResponse,CreateBakeryOrderBody,CreateBakeryOrderResponse,ListBakeryOrdersResponse} from "@workspace/api-zod";
+import {db,bakeryCustomers,bakeryOrders,bakeryProducts} from "@workspace/db";
+import {SaveBakeryProfileBody,GetBakeryProfileResponse,SaveBakeryProfileResponse,CreateBakeryOrderBody,CreateBakeryOrderResponse,ListBakeryOrdersResponse,ListBakeryProductsResponse} from "@workspace/api-zod";
 import {priceBakeryOrder} from "../lib/bakery-pricing";
 
 const router:IRouter=Router();
@@ -18,6 +18,24 @@ router.use("/bakery",(req:Request,res:Response,next:NextFunction)=>{
   if(origin&&!hosts.some(host=>{try{return new URL(origin).host===host}catch{return false}})){res.status(403).json({error:"Request origin not allowed."});return}
  }
  next();
+});
+router.get("/bakery/products",async(_req,res):Promise<void>=>{
+ const rows=await db.select().from(bakeryProducts).where(eq(bakeryProducts.isActive,true)).orderBy(bakeryProducts.sortOrder);
+ res.setHeader("Cache-Control","public, max-age=60, stale-while-revalidate=300");
+ res.json(ListBakeryProductsResponse.parse(rows.map(product=>({
+  slug:product.slug,
+  name:product.nameEn,
+  nameAr:product.nameAr,
+  description:product.descriptionEn,
+  descriptionAr:product.descriptionAr,
+  category:product.categoryEn,
+  categoryAr:product.categoryAr,
+  image:product.imagePath,
+  price:product.priceFils/1000,
+  quantityOptions:product.quantityOptions,
+  isFeatured:product.isFeatured,
+  featuredOrder:product.featuredOrder,
+ }))));
 });
 router.use("/bakery",async(req:Request,res:Response,next:NextFunction):Promise<void>=>{
  const id=getAuth(req).userId;
@@ -68,7 +86,9 @@ router.post("/bakery/orders",async(req,res):Promise<void>=>{
    const [existing]=await tx.select().from(bakeryOrders).where(and(eq(bakeryOrders.customerId,customer.id),eq(bakeryOrders.requestId,input.requestId)));
    if(existing)return existing;
    const [previous]=await tx.select({value:count()}).from(bakeryOrders).where(eq(bakeryOrders.customerId,customer.id));
-   const pricing=priceBakeryOrder(input,previous.value===0);
+   const catalogRows=await tx.select({name:bakeryProducts.nameEn,priceFils:bakeryProducts.priceFils,image:bakeryProducts.imagePath}).from(bakeryProducts).where(eq(bakeryProducts.isActive,true));
+   const catalog=Object.fromEntries(catalogRows.map(product=>[product.name,{priceFils:product.priceFils,image:product.image}]));
+   const pricing=priceBakeryOrder(input,previous.value===0,catalog);
    await tx.update(bakeryCustomers).set(input.profile).where(eq(bakeryCustomers.id,customer.id));
    const [created]=await tx.insert(bakeryOrders).values({...pricing,customerId:customer.id,requestId:input.requestId,fulfilment:input.fulfilment,paymentStatus:input.payment==="simulated_online"?"simulated_paid":input.fulfilment==="Delivery"?"pay_on_delivery":"pay_on_pickup",deliveryDetails:input.profile}).returning();
    return created;

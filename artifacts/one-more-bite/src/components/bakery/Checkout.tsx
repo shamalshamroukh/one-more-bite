@@ -4,7 +4,7 @@ import {useQueryClient} from "@tanstack/react-query";
 import {useCreateBakeryOrder,getGetBakeryProfileQueryKey,getListBakeryOrdersQueryKey,useGetBakeryProfile,useSaveBakeryProfile} from "@workspace/api-client-react";
 import type {BakeryCustomerInput,BakeryOrder,BakeryOrderInputFulfilment} from "@workspace/api-client-react";
 import {useLocation} from "wouter";
-import {Shell,PageHead,readCart,products,img,money,useLanguage,arabicNames} from "./_shared";
+import {Shell,PageHead,readCart,img,money,useBakeryProducts,useLanguage} from "./_shared";
 import {SignInPreview} from "./_shared/SignInPreview";
 import {OrderTracker} from "./_shared/OrderTracker";
 import {appPath} from "./_shared/data";
@@ -17,7 +17,7 @@ function readDraft():Partial<CheckoutDraft>{try{return JSON.parse(sessionStorage
 function apiError(error:unknown,fallback:string){if(error&&typeof error==="object"&&"data" in error){const data=(error as {data?:{error?:unknown}}).data;if(typeof data?.error==="string")return data.error;}return fallback;}
 
 export function Checkout(){
- const {t}=useLanguage();const {isLoaded,user}=useUser();const [,setLocation]=useLocation();const queryClient=useQueryClient();
+ const {language,t}=useLanguage();const {data:products=[],isLoading:productsLoading,isError:productsError}=useBakeryProducts();const {isLoaded,user}=useUser();const [,setLocation]=useLocation();const queryClient=useQueryClient();
  const [cart,setCart]=useState<Record<string,number>>(()=>readCart());
  const [fulfil,setFulfil]=useState<BakeryOrderInputFulfilment>(()=>readDraft().fulfilment||"Delivery");
  const [profile,setProfile]=useState<BakeryCustomerInput>(()=>({...blankProfile,...readDraft().profile}));
@@ -39,6 +39,7 @@ export function Checkout(){
  const items=useMemo(()=>Object.entries(cart).filter(([,quantity])=>quantity>0).map(([name,quantity])=>({name,quantity})),[cart]);
  const restoredDraftSaved=useRef(false);
  const subtotal=items.reduce((sum,item)=>sum+(products.find(product=>product.name===item.name)?.price||0)*item.quantity,0);
+ const missingProducts=items.some(item=>!products.some(product=>product.name===item.name));
  const eligiblePromo=promo.trim().toUpperCase()==="WELCOME10"&&(!user||profileQuery.data?.firstOrder===true);
  const discount=eligiblePromo?Math.round(subtotal*100)/1000:0;
  const deliveryFee=fulfil==="Delivery"&&items.length&&!eligiblePromo?1:0;
@@ -68,6 +69,7 @@ export function Checkout(){
  const place=async(event:FormEvent<HTMLFormElement>)=>{
   event.preventDefault();setFormError("");
   if(submitting.current)return;
+  if(productsLoading||productsError||missingProducts){setFormError(t("Product details are still loading or unavailable. Please refresh and try again.","تفاصيل المنتجات غير جاهزة أو غير متاحة. يرجى تحديث الصفحة والمحاولة مجدداً."));return;}
   if(!items.length){setFormError(t("Your bag is empty. Add a pastry before checkout.","سلتك فارغة. أضف مخبوزات قبل إتمام الطلب."));return;}
   if(!isLoaded){setFormError(t("Checking your account…","جارٍ التحقق من حسابك…"));return;}
   if(!user||!verified){
@@ -117,9 +119,9 @@ export function Checkout(){
   {formError&&<p role="alert" className="omb-checkout-error">{formError}</p>}
   {createOrder.isError&&!formError&&<p role="alert">{apiError(createOrder.error,t("Your order could not be placed.","تعذر إرسال طلبك."))}</p>}
   {saveProfile.isError&&!formError&&<p role="alert">{apiError(saveProfile.error,t("Your details could not be saved.","تعذر حفظ بياناتك."))}</p>}
-  {placedOrder?<><p role="status">{t("Your order is confirmed!","تم تأكيد طلبك!")}</p><OrderTracker order={placedOrder}/><a href={appPath("/orders")} className="omb-btn outline">{t("View all orders","عرض كل الطلبات")}</a></>:<button className="omb-btn" type="submit" disabled={createOrder.isPending||saveProfile.isPending||!items.length}>{createOrder.isPending||saveProfile.isPending?t("Saving your details and order…","جارٍ حفظ بياناتك وطلبك…"):!items.length?t("Your bag is empty","سلتك فارغة"):t("Place order","تأكيد الطلب")}</button>}
+  {placedOrder?<><p role="status">{t("Your order is confirmed!","تم تأكيد طلبك!")}</p><OrderTracker order={placedOrder}/><a href={appPath("/orders")} className="omb-btn outline">{t("View all orders","عرض كل الطلبات")}</a></>:<button className="omb-btn" type="submit" disabled={createOrder.isPending||saveProfile.isPending||!items.length||productsLoading||productsError||missingProducts}>{createOrder.isPending||saveProfile.isPending?t("Saving your details and order…","جارٍ حفظ بياناتك وطلبك…"):!items.length?t("Your bag is empty","سلتك فارغة"):productsLoading?t("Loading products…","جارٍ تحميل المنتجات…"):productsError||missingProducts?t("Products unavailable","المنتجات غير متاحة"):t("Place order","تأكيد الطلب")}</button>}
   {paymentDialog&&<SimulatedPayment total={estimatedTotal} onCancel={()=>{setPaymentDialog(false);paymentApproved.current=false}} onConfirm={()=>{paymentApproved.current=true;setPaymentDialog(false);form.current?.requestSubmit()}}/>}
- </form><aside className="omb-summary omb-checkout-bag"><div className="omb-eyebrow">{t("Your bag","سلتك")}</div><h2>{t("Order summary","ملخص الطلب")}</h2>{items.length?items.map(({name,quantity})=>{const p=products.find(x=>x.name===name);return p?<div className="omb-line" key={name}><img src={img(p.image)} alt={t(name,arabicNames[name])}/><div><span>{t(name,arabicNames[name])} × {quantity}</span><b>{money(p.price*quantity)}</b></div></div>:null}):<div className="omb-review"><strong>{t("Your bag is empty.","سلتك فارغة.")}</strong><p>{t("Add fresh pastries before checkout.","أضف مخبوزات طازجة قبل إتمام الطلب.")}</p></div>}
+  </form><aside className="omb-summary omb-checkout-bag"><div className="omb-eyebrow">{t("Your bag","سلتك")}</div><h2>{t("Order summary","ملخص الطلب")}</h2>{productsLoading?<p role="status">{t("Loading your treats…","جارٍ تحميل مخبوزاتك…")}</p>:productsError?<p role="alert">{t("Product details could not be loaded.","تعذر تحميل تفاصيل المنتجات.")}</p>:items.length?items.map(({name,quantity})=>{const p=products.find(x=>x.name===name);if(!p)return <div className="omb-line" key={name}><span>{t("This treat is no longer available.","هذا المنتج لم يعد متوفراً.")}</span></div>;const label=language==="ar"?p.nameAr:p.name;return <div className="omb-line" key={name}><img src={img(p.image)} alt={label}/><div><span>{label} × {quantity}</span><b>{money(p.price*quantity)}</b></div></div>}):<div className="omb-review"><strong>{t("Your bag is empty.","سلتك فارغة.")}</strong><p>{t("Add fresh pastries before checkout.","أضف مخبوزات طازجة قبل إتمام الطلب.")}</p></div>}
  <div className="omb-order-totals"><div><span>{t("Subtotal","المجموع الفرعي")}</span><span>{money(placedOrder?.subtotal??subtotal)}</span></div>{(placedOrder?.discount??discount)>0&&<div><span>{t("First-order discount","خصم الطلب الأول")}</span><span>−{money(placedOrder?.discount??discount)}</span></div>}<div><span>{t("Delivery","التوصيل")}</span><span>{(placedOrder?.deliveryFee??deliveryFee)?money(placedOrder?.deliveryFee??deliveryFee):t("Free","مجاناً")}</span></div><div className="total"><strong>{t("Total","الإجمالي")}</strong><strong>{money(placedOrder?.total??estimatedTotal)}</strong></div></div>
  {!user&&eligiblePromo&&<p className="omb-server-total-note">{t("First-order offer is subject to email verification and account eligibility.","عرض الطلب الأول مرتبط بالتحقق من البريد الإلكتروني وأهلية الحساب.")}</p>}</aside></div></main></Shell>;
 }

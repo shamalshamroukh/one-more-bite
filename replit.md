@@ -26,8 +26,10 @@ An English/Arabic bakery storefront with customer accounts, cart, delivery/picku
 
 - `artifacts/one-more-bite/src/components/bakery/` — approved bakery pages, shared styling, animations and account/checkout UI
 - `artifacts/one-more-bite/public/images/` — supplied bakery photos, transparent logos, ad images and crunch audio
-- `artifacts/api-server/src/routes/bakery.ts` — authenticated profile and order endpoints
+- `artifacts/api-server/src/routes/bakery.ts` — public product listing and authenticated profile/order endpoints
 - `lib/db/src/schema/bakery.ts` — customer profiles and orders
+- `lib/db/src/schema/bakery-products.ts` — bilingual Supabase product catalog
+- `lib/db/src/seed-bakery-products.ts` — idempotent initial catalog seed; storefront product data is fetched from the public API
 - `lib/api-spec/openapi.yaml` — API contract; regenerate clients after changes
 - `SUPABASE_DATABASE_URL` — secure Supabase Postgres connection used by the API in production; never put it in frontend code
 - `USE_SUPABASE_DATABASE=true` — development database selector; currently enabled after the verified Supabase data copy
@@ -39,6 +41,7 @@ An English/Arabic bakery storefront with customer accounts, cart, delivery/picku
 - Online payment is deliberately simulated: never collect card details or claim real funds were charged.
 - Cash orders are recorded with payment due on delivery/pickup; no external payment gateway or fulfilment notification is connected.
 - Supabase Postgres is the production target and current development database. Replit PostgreSQL remains unchanged as a point-in-time backup; new orders are written only to Supabase.
+- Supabase `public.products` exposes active products to public reads only. Do not add unauthenticated product-write routes; trusted backend/database administration owns product changes.
 
 ## Product
 
