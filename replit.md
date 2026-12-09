@@ -30,7 +30,7 @@ An English/Arabic bakery storefront with customer accounts, cart, delivery/picku
 - `lib/db/src/schema/bakery.ts` — customer profiles and orders
 - `lib/api-spec/openapi.yaml` — API contract; regenerate clients after changes
 - `SUPABASE_DATABASE_URL` — secure Supabase Postgres connection used by the API in production; never put it in frontend code
-- `USE_SUPABASE_DATABASE=true` — optional development flag; enable only after the Supabase connection and data copy are verified
+- `USE_SUPABASE_DATABASE=true` — development database selector; currently enabled after the verified Supabase data copy
 
 ## Architecture decisions
 
@@ -38,7 +38,7 @@ An English/Arabic bakery storefront with customer accounts, cart, delivery/picku
 - First-time guest checkout preserves details during account verification, then saves them to the verified account.
 - Online payment is deliberately simulated: never collect card details or claim real funds were charged.
 - Cash orders are recorded with payment due on delivery/pickup; no external payment gateway or fulfilment notification is connected.
-- Supabase Postgres is the production target. Development stays on Replit PostgreSQL until `USE_SUPABASE_DATABASE=true` is set after verifying the Supabase connection and bakery data copy.
+- Supabase Postgres is the production target and current development database. Replit PostgreSQL remains unchanged as a point-in-time backup; new orders are written only to Supabase.
 
 ## Product
 

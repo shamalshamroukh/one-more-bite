@@ -14,6 +14,50 @@ if (sourceUrl === targetUrl) {
 
 const source = new Pool({ connectionString: sourceUrl, max: 1 });
 const destination = new Pool({ connectionString: targetUrl, max: 1 });
+const customerColumns = [
+  "id",
+  "email",
+  "name",
+  "phone",
+  "district",
+  "area",
+  "address",
+  "notes",
+  "created_at",
+];
+const orderColumns = [
+  "id",
+  "customer_id",
+  "request_id",
+  "status",
+  "fulfilment",
+  "payment_status",
+  "items",
+  "delivery_details",
+  "subtotal_fils",
+  "discount_fils",
+  "delivery_fils",
+  "total_fils",
+  "created_at",
+  "updated_at",
+];
+
+function canonicalize(value: unknown): unknown {
+  if (value instanceof Date) return value.toISOString();
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, item]) => [key, canonicalize(item)]),
+    );
+  }
+  return value;
+}
+
+function sameRecords(left: unknown[], right: unknown[]): boolean {
+  return JSON.stringify(canonicalize(left)) === JSON.stringify(canonicalize(right));
+}
 
 try {
   const [{ rows: customers }, { rows: orders }] = await Promise.all([
@@ -60,8 +104,8 @@ try {
           order.status,
           order.fulfilment,
           order.payment_status,
-          order.items,
-          order.delivery_details,
+          JSON.stringify(order.items),
+          JSON.stringify(order.delivery_details),
           order.subtotal_fils,
           order.discount_fils,
           order.delivery_fils,
@@ -92,9 +136,31 @@ try {
 
     if (
       result.copied_customers !== customers.length ||
-      result.copied_orders !== orders.length
+      result.copied_orders !== orders.length ||
+      result.customers !== customers.length ||
+      result.orders !== orders.length
     ) {
-      throw new Error("Not all source bakery records were verified in Supabase.");
+      throw new Error("Supabase contains unexpected or missing bakery records; migration was rolled back.");
+    }
+
+    const [{ rows: copiedCustomers }, { rows: copiedOrders }] = await Promise.all([
+      client.query(
+        `SELECT ${customerColumns.join(", ")} FROM public.bakery_customers
+         WHERE id = ANY($1::text[]) ORDER BY id`,
+        [customers.map((customer) => customer.id)],
+      ),
+      client.query(
+        `SELECT ${orderColumns.join(", ")} FROM public.bakery_orders
+         WHERE id = ANY($1::uuid[]) ORDER BY created_at, id`,
+        [orders.map((order) => order.id)],
+      ),
+    ]);
+
+    if (
+      !sameRecords(customers, copiedCustomers) ||
+      !sameRecords(orders, copiedOrders)
+    ) {
+      throw new Error("Supabase record contents did not match the source; migration was rolled back.");
     }
 
     await client.query("COMMIT");
