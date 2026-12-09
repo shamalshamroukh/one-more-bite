@@ -1,10 +1,19 @@
 import { defineConfig } from "drizzle-kit";
 import path from "path";
 
-const databaseUrl = process.env.SUPABASE_DATABASE_URL ?? process.env.DATABASE_URL;
+const useSupabase =
+  process.env.NODE_ENV === "production" ||
+  process.env.USE_SUPABASE_DATABASE === "true";
+const databaseUrl = useSupabase
+  ? process.env.SUPABASE_DATABASE_URL
+  : process.env.DATABASE_URL;
 
 if (!databaseUrl) {
-  throw new Error("Set SUPABASE_DATABASE_URL or DATABASE_URL before running Drizzle.");
+  throw new Error(
+    useSupabase
+      ? "Set SUPABASE_DATABASE_URL before running Drizzle against Supabase."
+      : "Set DATABASE_URL before running Drizzle against the Replit development database.",
+  );
 }
 
 export default defineConfig({
