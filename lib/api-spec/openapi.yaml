@@ -98,6 +98,59 @@ paths:
           content:
             application/json:
               schema: {$ref: "#/components/schemas/BakeryError"}
+  /bakery/favorites:
+    get:
+      operationId: listBakeryFavorites
+      summary: List only the signed-in customer's favorites
+      responses:
+        "200":
+          description: Saved product favorites
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/BakeryFavorite"}
+        default:
+          description: Request failed
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/BakeryError"}
+    post:
+      operationId: addBakeryFavorite
+      summary: Save a product as a favorite for the signed-in customer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/BakeryFavoriteInput"}
+      responses:
+        "201":
+          description: Saved favorite
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/BakeryFavorite"}
+        default:
+          description: Request failed
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/BakeryError"}
+  /bakery/favorites/{productSlug}:
+    delete:
+      operationId: removeBakeryFavorite
+      summary: Remove a favorite owned by the signed-in customer
+      parameters:
+        - name: productSlug
+          in: path
+          required: true
+          schema: {type: string, minLength: 1, maxLength: 120}
+      responses:
+        "204":
+          description: Favorite removed
+        default:
+          description: Request failed
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/BakeryError"}
   /healthz:
     get:
       operationId: healthCheck
@@ -205,6 +258,17 @@ components:
         discount: {type: number}
         deliveryFee: {type: number}
         total: {type: number}
+    BakeryFavorite:
+      type: object
+      required: [productSlug, createdAt]
+      properties:
+        productSlug: {type: string}
+        createdAt: {type: string, format: date-time}
+    BakeryFavoriteInput:
+      type: object
+      required: [productSlug]
+      properties:
+        productSlug: {type: string, minLength: 1, maxLength: 120}
     HealthStatus:
       type: object
       properties:

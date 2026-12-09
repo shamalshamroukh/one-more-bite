@@ -1,8 +1,10 @@
-import {pgTable,text,timestamp,uuid,jsonb,integer,uniqueIndex} from "drizzle-orm/pg-core";
+import {pgTable,text,timestamp,uuid,jsonb,integer,uniqueIndex,primaryKey} from "drizzle-orm/pg-core";
 import {createInsertSchema} from "drizzle-zod";
+import {bakeryProducts} from "./bakery-products";
 
 export const bakeryCustomers=pgTable("bakery_customers",{
  id:text("id").primaryKey(),
+ userId:uuid("user_id"),
  email:text("email").notNull(),
  name:text("name").notNull().default(""),
  phone:text("phone").notNull().default(""),
@@ -15,6 +17,7 @@ export const bakeryCustomers=pgTable("bakery_customers",{
 export type BakeryItem={name:string;quantity:number;price:number;image:string};
 export const bakeryOrders=pgTable("bakery_orders",{
  id:uuid("id").primaryKey().defaultRandom(),
+ userId:uuid("user_id"),
  customerId:text("customer_id").notNull().references(()=>bakeryCustomers.id),
  requestId:uuid("request_id").notNull(),
  status:text("status").notNull().default("received"),
@@ -29,5 +32,10 @@ export const bakeryOrders=pgTable("bakery_orders",{
  createdAt:timestamp("created_at",{withTimezone:true}).notNull().defaultNow(),
  updatedAt:timestamp("updated_at",{withTimezone:true}).notNull().defaultNow(),
 },table=>[uniqueIndex("bakery_order_request_unique").on(table.customerId,table.requestId)]);
+export const bakeryFavorites=pgTable("bakery_favorites",{
+ userId:uuid("user_id").notNull(),
+ productSlug:text("product_slug").notNull().references(()=>bakeryProducts.slug,{onDelete:"cascade"}),
+ createdAt:timestamp("created_at",{withTimezone:true}).notNull().defaultNow(),
+},table=>[primaryKey({columns:[table.userId,table.productSlug],name:"bakery_favorites_pkey"})]);
 export const insertBakeryCustomerSchema=createInsertSchema(bakeryCustomers);
 export const insertBakeryOrderSchema=createInsertSchema(bakeryOrders);

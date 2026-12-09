@@ -153,6 +153,19 @@ export interface BakeryOrder {
   total: number;
 }
 
+export interface BakeryFavorite {
+  productSlug: string;
+  createdAt: string;
+}
+
+export interface BakeryFavoriteInput {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  productSlug: string;
+}
+
 export interface HealthStatus {
   status: string;
 }

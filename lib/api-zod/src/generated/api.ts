@@ -192,6 +192,47 @@ export const CreateBakeryOrderResponse = zod.object({
 
 
 /**
+ * @summary List only the signed-in customer's favorites
+ */
+export const ListBakeryFavoritesResponseItem = zod.object({
+  "productSlug": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+export const ListBakeryFavoritesResponse = zod.array(ListBakeryFavoritesResponseItem)
+
+
+/**
+ * @summary Save a product as a favorite for the signed-in customer
+ */
+export const addBakeryFavoriteBodyProductSlugMax = 120;
+
+
+
+export const AddBakeryFavoriteBody = zod.object({
+  "productSlug": zod.string().min(1).max(addBakeryFavoriteBodyProductSlugMax)
+})
+
+export const AddBakeryFavoriteResponse = zod.object({
+  "productSlug": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Remove a favorite owned by the signed-in customer
+ */
+export const removeBakeryFavoritePathProductSlugMax = 120;
+
+
+
+export const RemoveBakeryFavoriteParams = zod.object({
+  "productSlug": zod.coerce.string().min(1).max(removeBakeryFavoritePathProductSlugMax)
+})
+
+export const RemoveBakeryFavoriteResponse = zod.void()
+
+
+/**
  * Returns server health status
  * @summary Health check
  */

@@ -28,6 +28,8 @@ import type {
   BakeryCustomer,
   BakeryCustomerInput,
   BakeryError,
+  BakeryFavorite,
+  BakeryFavoriteInput,
   BakeryOrder,
   BakeryOrderInput,
   BakeryProduct,
@@ -538,6 +540,269 @@ export const useCreateBakeryOrder = <TError = ErrorType<BakeryError>,
         TContext
       > => {
       return useMutation(getCreateBakeryOrderMutationOptions(options), queryClient);
+    }
+
+export const getListBakeryFavoritesUrl = () => {
+
+
+
+
+  return `/api/bakery/favorites`
+}
+
+/**
+ * @summary List only the signed-in customer's favorites
+ */
+export const listBakeryFavorites = async ( options?: Parameters<typeof customFetch>[1]): Promise<BakeryFavorite[]> => {
+
+  return customFetch<BakeryFavorite[]>(getListBakeryFavoritesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListBakeryFavoritesQueryKey = () => {
+    return [
+    `/api/bakery/favorites`
+    ] as const;
+    }
+
+
+export const getListBakeryFavoritesQueryOptions = <TData = Awaited<ReturnType<typeof listBakeryFavorites>>, TError = ErrorType<BakeryError>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBakeryFavorites>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListBakeryFavoritesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listBakeryFavorites>>> = ({ signal }) => listBakeryFavorites({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listBakeryFavorites>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListBakeryFavoritesQueryResult = NonNullable<Awaited<ReturnType<typeof listBakeryFavorites>>>
+export type ListBakeryFavoritesQueryError = ErrorType<BakeryError>
+
+
+export function useListBakeryFavorites<TData = Awaited<ReturnType<typeof listBakeryFavorites>>, TError = ErrorType<BakeryError>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBakeryFavorites>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listBakeryFavorites>>,
+          TError,
+          Awaited<ReturnType<typeof listBakeryFavorites>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListBakeryFavorites<TData = Awaited<ReturnType<typeof listBakeryFavorites>>, TError = ErrorType<BakeryError>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBakeryFavorites>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listBakeryFavorites>>,
+          TError,
+          Awaited<ReturnType<typeof listBakeryFavorites>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListBakeryFavorites<TData = Awaited<ReturnType<typeof listBakeryFavorites>>, TError = ErrorType<BakeryError>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBakeryFavorites>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List only the signed-in customer's favorites
+ */
+
+export function useListBakeryFavorites<TData = Awaited<ReturnType<typeof listBakeryFavorites>>, TError = ErrorType<BakeryError>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBakeryFavorites>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListBakeryFavoritesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getAddBakeryFavoriteUrl = () => {
+
+
+
+
+  return `/api/bakery/favorites`
+}
+
+/**
+ * @summary Save a product as a favorite for the signed-in customer
+ */
+export const addBakeryFavorite = async (bakeryFavoriteInput: BakeryFavoriteInput, options?: Parameters<typeof customFetch>[1]): Promise<BakeryFavorite> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<BakeryFavorite>(getAddBakeryFavoriteUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(bakeryFavoriteInput)
+  }
+);}
+
+
+
+
+
+export const getAddBakeryFavoriteMutationKey = () => ['addBakeryFavorite'] as const;
+
+export const getAddBakeryFavoriteMutationOptions = <TError = ErrorType<BakeryError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addBakeryFavorite>>, TError,AddBakeryFavoriteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof addBakeryFavorite>>, TError,AddBakeryFavoriteMutationVariables, TContext> => {
+
+const mutationKey = getAddBakeryFavoriteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addBakeryFavorite>>, AddBakeryFavoriteMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  addBakeryFavorite(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddBakeryFavoriteMutationResult = NonNullable<Awaited<ReturnType<typeof addBakeryFavorite>>>
+    export type AddBakeryFavoriteMutationBody = BodyType<BakeryFavoriteInput>
+    export type AddBakeryFavoriteMutationError = ErrorType<BakeryError>
+    export type AddBakeryFavoriteMutationVariables = {data: BodyType<BakeryFavoriteInput>}
+
+    /**
+ * @summary Save a product as a favorite for the signed-in customer
+ */
+export const useAddBakeryFavorite = <TError = ErrorType<BakeryError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addBakeryFavorite>>, TError,AddBakeryFavoriteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof addBakeryFavorite>>,
+        TError,
+        AddBakeryFavoriteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAddBakeryFavoriteMutationOptions(options), queryClient);
+    }
+
+export const getRemoveBakeryFavoriteUrl = (productSlug: string,) => {
+
+
+
+
+  return `/api/bakery/favorites/${productSlug}`
+}
+
+/**
+ * @summary Remove a favorite owned by the signed-in customer
+ */
+export const removeBakeryFavorite = async (productSlug: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getRemoveBakeryFavoriteUrl(productSlug),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getRemoveBakeryFavoriteMutationKey = () => ['removeBakeryFavorite'] as const;
+
+export const getRemoveBakeryFavoriteMutationOptions = <TError = ErrorType<BakeryError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeBakeryFavorite>>, TError,RemoveBakeryFavoriteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof removeBakeryFavorite>>, TError,RemoveBakeryFavoriteMutationVariables, TContext> => {
+
+const mutationKey = getRemoveBakeryFavoriteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof removeBakeryFavorite>>, RemoveBakeryFavoriteMutationVariables> = (props) => {
+          const {productSlug} = props ?? {};
+
+          return  removeBakeryFavorite(productSlug,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RemoveBakeryFavoriteMutationResult = NonNullable<Awaited<ReturnType<typeof removeBakeryFavorite>>>
+
+    export type RemoveBakeryFavoriteMutationError = ErrorType<BakeryError>
+    export type RemoveBakeryFavoriteMutationVariables = {productSlug: string}
+
+    /**
+ * @summary Remove a favorite owned by the signed-in customer
+ */
+export const useRemoveBakeryFavorite = <TError = ErrorType<BakeryError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeBakeryFavorite>>, TError,RemoveBakeryFavoriteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof removeBakeryFavorite>>,
+        TError,
+        RemoveBakeryFavoriteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRemoveBakeryFavoriteMutationOptions(options), queryClient);
     }
 
 export const getHealthCheckUrl = () => {
