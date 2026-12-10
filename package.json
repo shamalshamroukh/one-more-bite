@@ -15,5 +15,12 @@
   "devDependencies": {
     "prettier": "^3.9.10",
     "typescript": "~5.9.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "cross-spawn@7": "7.1.1",
+      "postcss-selector-parser@6": "6.1.5",
+      "esbuild@0.18.20": "0.25.8"
+    }
   }
 }
