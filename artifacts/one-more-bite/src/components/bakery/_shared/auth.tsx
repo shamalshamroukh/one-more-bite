@@ -1,4 +1,4 @@
-import {createContext,useContext,useEffect,useMemo,useState,type ReactNode} from "react";
+import {createContext,useCallback,useContext,useEffect,useMemo,useState,type ReactNode} from "react";
 import {createClient,type Session,type User} from "@supabase/supabase-js";
 import {setAuthTokenGetter} from "@workspace/api-client-react";
 
@@ -16,24 +16,35 @@ setAuthTokenGetter(async()=>{
  return data.session?.access_token??null;
 });
 
-type AuthState={user:User|null;session:Session|null;isLoading:boolean};
-const AuthContext=createContext<AuthState|undefined>(undefined);
+type AuthState={user:User|null;session:Session|null;isLoading:boolean;isPasswordRecovery:boolean};
+type AuthContextValue=AuthState&{clearPasswordRecovery:()=>void};
+const AuthContext=createContext<AuthContextValue|undefined>(undefined);
 
 export function AuthProvider({children}:{children:ReactNode}){
- const [state,setState]=useState<AuthState>({user:null,session:null,isLoading:true});
+ const [state,setState]=useState<AuthState>({user:null,session:null,isLoading:true,isPasswordRecovery:false});
  useEffect(()=>{
   let active=true;
-  const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{
-   if(active)setState({user:session?.user??null,session,isLoading:false});
+  const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{
+   if(active)setState(current=>({
+    user:session?.user??null,
+    session,
+    isLoading:false,
+    isPasswordRecovery:event==="SIGNED_OUT"?false:current.isPasswordRecovery||event==="PASSWORD_RECOVERY",
+   }));
   });
   void supabase.auth.getSession().then(({data,error})=>{
    if(!active)return;
-   if(error){setState({user:null,session:null,isLoading:false});return}
-   setState({user:data.session?.user??null,session:data.session,isLoading:false});
+   setState(current=>({
+    user:error?null:data.session?.user??null,
+    session:error?null:data.session,
+    isLoading:false,
+    isPasswordRecovery:current.isPasswordRecovery,
+   }));
   });
   return()=>{active=false;subscription.unsubscribe()};
  },[]);
- const value=useMemo(()=>state,[state]);
+ const clearPasswordRecovery=useCallback(()=>setState(current=>({...current,isPasswordRecovery:false})),[]);
+ const value=useMemo(()=>({...state,clearPasswordRecovery}),[state,clearPasswordRecovery]);
  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
@@ -48,16 +59,26 @@ export function isVerifiedEmail(user:User|null|undefined){
 }
 
 export function getAuthCallbackUrl(nextPath:string){
+ const safeNext=sanitizeAuthNext(nextPath,"/account");
+ try{window.localStorage.setItem("omb-auth-next",safeNext)}catch{}
+ return buildAuthCallbackUrl(window.location.origin);
+}
+
+export function buildAuthCallbackUrl(origin:string){
  const basePath=import.meta.env.BASE_URL.replace(/\/$/,"");
- const callback=new URL(`${basePath}/auth/callback`,window.location.origin);
- const safeNext=nextPath.startsWith("/")&&!nextPath.startsWith("//")?nextPath:"/account";
- callback.searchParams.set("next",safeNext);
+ const callback=new URL(`${basePath}/auth/callback`,origin);
  return callback.toString();
+}
+
+function sanitizeAuthNext(path:string|null|undefined,fallback:string){
+ return path&&path.startsWith("/")&&!path.startsWith("//")&&!path.includes("\\")?path:fallback;
 }
 
 export function getSafeAuthNext(defaultPath="/account"){
  const params=new URLSearchParams(window.location.search);
- const next=params.get("next")||params.get("redirect");
- if(!next||!next.startsWith("/")||next.startsWith("//"))return defaultPath;
- return next;
+ let stored:string|null=null;
+ try{stored=window.localStorage.getItem("omb-auth-next")}catch{}
+ return sanitizeAuthNext(params.get("next")||params.get("redirect")||stored,defaultPath);
 }
+
+export function clearAuthNext(){try{window.localStorage.removeItem("omb-auth-next")}catch{}}

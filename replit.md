@@ -38,6 +38,7 @@ An English/Arabic bakery storefront with customer accounts, cart, delivery/picku
 ## Architecture decisions
 
 - Supabase Auth owns authentication; the API verifies access tokens and only verified-email customers can save profiles or view/place their own data.
+- Supabase Auth redirects are built from the active browser origin. Set the Supabase Site URL to the published app origin (`https://ONEMOREBITE.replit.app` currently), allow the production and current development `/auth/callback` URLs, and keep confirmation/recovery email templates linked through `{{ .ConfirmationURL }}` rather than a hardcoded Site URL.
 - Legacy customer profiles and orders keep their original IDs and link to Supabase users only after Supabase verifies the same email address.
 - First-time guest checkout preserves details during account verification, then saves them to the verified account.
 - Online payment is deliberately simulated: never collect card details or claim real funds were charged.

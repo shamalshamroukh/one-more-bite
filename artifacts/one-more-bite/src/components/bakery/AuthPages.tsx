@@ -1,7 +1,7 @@
-import {useEffect,useState,type FormEvent, type ReactNode} from "react";
+import {useEffect,useRef,useState,type FormEvent, type ReactNode} from "react";
 import {useLocation} from "wouter";
 import {useLanguage} from "./_shared/language";
-import {getAuthCallbackUrl,getSafeAuthNext,isVerifiedEmail,supabase,useAuth} from "./_shared/auth";
+import {clearAuthNext,getAuthCallbackUrl,getSafeAuthNext,isVerifiedEmail,supabase,useAuth} from "./_shared/auth";
 import {appPath} from "./_shared/data";
 
 function AuthFrame({children}:{children:ReactNode}){
@@ -59,7 +59,7 @@ export function SignUpPage(){
     options:{data:{full_name:name},emailRedirectTo:getAuthCallbackUrl(next)},
    });
    if(signUpError){setError(t("We could not create your account. Check your details and try again.","تعذر إنشاء الحساب. تحقق من بياناتك ثم حاول مجدداً."));return}
-   if(data.session&&isVerifiedEmail(data.user)){setLocation(next);return}
+   if(data.session&&isVerifiedEmail(data.user)){clearAuthNext();setLocation(next);return}
    setStatus(t("Check your email for a verification link. Your saved checkout will remain on this device until you verify.","تحقق من بريدك الإلكتروني لفتح رابط التفعيل. ستبقى بيانات طلبك المحفوظة على هذا الجهاز حتى التحقق."));
   }catch{setError(t("The account service is unavailable. Please try again.","خدمة الحساب غير متاحة حالياً. حاول مجدداً."))}
   finally{setPending(false)}
@@ -87,7 +87,7 @@ export function ForgotPasswordPage(){
 }
 
 export function ResetPasswordPage(){
- const {t}=useLanguage();const {user,isLoading}=useAuth();const [,setLocation]=useLocation();
+ const {t}=useLanguage();const {user,isLoading,clearPasswordRecovery}=useAuth();const [,setLocation]=useLocation();
  const [pending,setPending]=useState(false);const [error,setError]=useState("");const [status,setStatus]=useState("");
  const onSubmit=async(event:FormEvent<HTMLFormElement>)=>{
   event.preventDefault();setPending(true);setError("");setStatus("");
@@ -95,6 +95,7 @@ export function ResetPasswordPage(){
   try{
    const {error:updateError}=await supabase.auth.updateUser({password});
    if(updateError){setError(t("Your password could not be updated. Request a fresh reset link and try again.","تعذر تحديث كلمة المرور. اطلب رابطاً جديداً ثم حاول مجدداً."));return}
+   clearAuthNext();clearPasswordRecovery();
    setStatus(t("Your password has been updated.","تم تحديث كلمة المرور."));
    window.setTimeout(()=>setLocation("/account"),700);
   }catch{setError(t("The account service is unavailable. Please try again.","خدمة الحساب غير متاحة حالياً. حاول مجدداً."))}
@@ -106,9 +107,16 @@ export function ResetPasswordPage(){
 }
 
 export function AuthCallbackPage(){
- const {t}=useLanguage();const {user,session,isLoading}=useAuth();const [,setLocation]=useLocation();
- const target=getSafeAuthNext("/account");
- useEffect(()=>{if(!isLoading&&user&&session&&isVerifiedEmail(user))setLocation(target)},[isLoading,user?.id,session?.access_token,target,setLocation]);
+ const {t}=useLanguage();const {user,session,isLoading,isPasswordRecovery}=useAuth();const [,setLocation]=useLocation();
+ const didRedirect=useRef(false);
+ const target=isPasswordRecovery?"/reset-password":getSafeAuthNext("/account");
+ useEffect(()=>{
+  if(!didRedirect.current&&!isLoading&&user&&session&&isVerifiedEmail(user)){
+   didRedirect.current=true;
+   setLocation(target);
+   clearAuthNext();
+  }
+ },[isLoading,user?.id,session?.access_token,isPasswordRecovery,target,setLocation]);
  if(!isLoading&&user&&session&&isVerifiedEmail(user))return null;
  if(isLoading)return <AuthFrame><div className="omb-auth-loading" aria-label={t("Verifying your email…","جارٍ التحقق من بريدك…")}/></AuthFrame>;
  return <AuthFrame><div className="omb-eyebrow">{t("Account verification","تأكيد الحساب")}</div><h1>{t("Your email link could not be verified","تعذر التحقق من رابط البريد")}</h1><p>{t("The link may have expired. Sign in or request a new verification email.","ربما انتهت صلاحية الرابط. سجّل الدخول أو اطلب رسالة تحقق جديدة.")}</p><a className="omb-btn" href={appPath("/sign-in")}>{t("Log in","تسجيل الدخول")}</a></AuthFrame>;
