@@ -7,7 +7,7 @@ const supabasePublishableKey=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 if(!supabaseUrl||!supabasePublishableKey)throw new Error("Supabase Auth requires VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.");
 
 export const supabase=createClient(supabaseUrl,supabasePublishableKey,{
- auth:{autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce",persistSession:true},
+ auth:{autoRefreshToken:true,detectSessionInUrl:false,flowType:"pkce",persistSession:true},
 });
 
 setAuthTokenGetter(async()=>{
@@ -24,16 +24,20 @@ export function AuthProvider({children}:{children:ReactNode}){
  const [state,setState]=useState<AuthState>({user:null,session:null,isLoading:true,isPasswordRecovery:false});
  useEffect(()=>{
   let active=true;
+  let authEventSeen=false;
   const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{
-   if(active)setState(current=>({
+   if(active){
+    authEventSeen=true;
+    setState(current=>({
     user:session?.user??null,
     session,
     isLoading:false,
     isPasswordRecovery:event==="SIGNED_OUT"?false:current.isPasswordRecovery||event==="PASSWORD_RECOVERY",
-   }));
+    }));
+   }
   });
   void supabase.auth.getSession().then(({data,error})=>{
-   if(!active)return;
+   if(!active||authEventSeen)return;
    setState(current=>({
     user:error?null:data.session?.user??null,
     session:error?null:data.session,
@@ -58,15 +62,18 @@ export function isVerifiedEmail(user:User|null|undefined){
  return !!user?.email&&!!(user.email_confirmed_at||user.confirmed_at);
 }
 
-export function getAuthCallbackUrl(nextPath:string){
+export type AuthCallbackFlow="signup"|"recovery";
+
+export function getAuthCallbackUrl(nextPath:string,flow:AuthCallbackFlow="signup"){
  const safeNext=sanitizeAuthNext(nextPath,"/account");
  try{window.localStorage.setItem("omb-auth-next",safeNext)}catch{}
- return buildAuthCallbackUrl(window.location.origin);
+ return buildAuthCallbackUrl(window.location.origin,flow);
 }
 
-export function buildAuthCallbackUrl(origin:string){
+export function buildAuthCallbackUrl(origin:string,flow?:AuthCallbackFlow){
  const basePath=import.meta.env.BASE_URL.replace(/\/$/,"");
  const callback=new URL(`${basePath}/auth/callback`,origin);
+ if(flow)callback.searchParams.set("flow",flow);
  return callback.toString();
 }
 

@@ -1,12 +1,11 @@
 import {useMemo} from "react";
-import {useListBakeryFavorites} from "@workspace/api-client-react";
 import {useAuth,isVerifiedEmail} from "./_shared/auth";
-import {useBakeryProducts,useLanguage,Shell,PageHead,ProductGrid} from "./_shared";
+import {useBakeryFavorites,useBakeryProducts,useLanguage,Shell,PageHead,ProductGrid} from "./_shared";
 import {appPath} from "./_shared/data";
 
 export function FavoritesPage(){
  const {t}=useLanguage();const {user,isLoading:authLoading}=useAuth();
- const favoritesQuery=useListBakeryFavorites({query:{enabled:!authLoading&&!!user&&isVerifiedEmail(user)}});
+ const {query:favoritesQuery}=useBakeryFavorites();
  const productsQuery=useBakeryProducts();
  const products=useMemo(()=>{
   const saved=new Set((favoritesQuery.data??[]).map(favorite=>favorite.productSlug));

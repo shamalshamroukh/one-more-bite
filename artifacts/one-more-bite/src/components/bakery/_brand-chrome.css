@@ -1,5 +1,9 @@
 .omb .omb-heart{display:grid;place-items:center;padding:0;line-height:1}
 .omb .omb-heart svg{display:block}
+.omb .omb-detail-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.omb .omb-detail-title-row h1{min-width:0}
+.omb .omb-detail-heart{position:static;flex:none;width:44px;height:44px;border:1px solid #eadccc}
+.omb .omb-favorite-error{color:#a54432}
 .omb-shop .omb-product-title h3{font-size:20px;line-height:1.4;font-weight:700}
 .omb-shop .omb-product-title .omb-price{font-size:19px}
 .omb-shop .omb-product-actions .omb-btn{font-size:13px}

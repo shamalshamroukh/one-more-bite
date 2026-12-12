@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,type FormEvent, type ReactNode} from "react";
 import {useLocation} from "wouter";
 import {useLanguage} from "./_shared/language";
-import {clearAuthNext,getAuthCallbackUrl,getSafeAuthNext,isVerifiedEmail,supabase,useAuth} from "./_shared/auth";
+import {clearAuthNext,getAuthCallbackUrl,getSafeAuthNext,isVerifiedEmail,supabase,useAuth,type AuthCallbackFlow} from "./_shared/auth";
 import {appPath} from "./_shared/data";
 
 function AuthFrame({children}:{children:ReactNode}){
@@ -56,7 +56,7 @@ export function SignUpPage(){
   try{
    const {data,error:signUpError}=await supabase.auth.signUp({
     email,password,
-    options:{data:{full_name:name},emailRedirectTo:getAuthCallbackUrl(next)},
+    options:{data:{full_name:name},emailRedirectTo:getAuthCallbackUrl(next,"signup")},
    });
    if(signUpError){setError(t("We could not create your account. Check your details and try again.","تعذر إنشاء الحساب. تحقق من بياناتك ثم حاول مجدداً."));return}
    if(data.session&&isVerifiedEmail(data.user)){clearAuthNext();setLocation(next);return}
@@ -77,7 +77,7 @@ export function ForgotPasswordPage(){
   event.preventDefault();setPending(true);setError("");setStatus("");
   const email=String(new FormData(event.currentTarget).get("email")||"").trim();
   try{
-   const {error:resetError}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:getAuthCallbackUrl("/reset-password")});
+   const {error:resetError}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:getAuthCallbackUrl("/reset-password","recovery")});
    if(resetError){setError(t("We could not send a reset link. Please try again shortly.","تعذر إرسال رابط إعادة التعيين. حاول مجدداً بعد قليل."));return}
    setStatus(t("If this email has an account, a password reset link is on its way.","إذا كان لهذا البريد حساب، فسيصلك رابط إعادة تعيين كلمة المرور."));
   }catch{setError(t("The account service is unavailable. Please try again.","خدمة الحساب غير متاحة حالياً. حاول مجدداً."))}
@@ -107,17 +107,80 @@ export function ResetPasswordPage(){
 }
 
 export function AuthCallbackPage(){
- const {t}=useLanguage();const {user,session,isLoading,isPasswordRecovery}=useAuth();const [,setLocation]=useLocation();
- const didRedirect=useRef(false);
- const target=isPasswordRecovery?"/reset-password":getSafeAuthNext("/account");
+ const {t}=useLanguage();const {user,session,isLoading}=useAuth();const [,setLocation]=useLocation();
+ const started=useRef(false);
+ const [result,setResult]=useState<{state:"processing"|"verified"|"verified-without-session"|"recovery"|"link-session-unavailable"|"error";flow:AuthCallbackFlow|"unknown"}>({state:"processing",flow:"unknown"});
  useEffect(()=>{
-  if(!didRedirect.current&&!isLoading&&user&&session&&isVerifiedEmail(user)){
-   didRedirect.current=true;
-   setLocation(target);
-   clearAuthNext();
-  }
- },[isLoading,user?.id,session?.access_token,isPasswordRecovery,target,setLocation]);
- if(!isLoading&&user&&session&&isVerifiedEmail(user))return null;
- if(isLoading)return <AuthFrame><div className="omb-auth-loading" aria-label={t("Verifying your email…","جارٍ التحقق من بريدك…")}/></AuthFrame>;
- return <AuthFrame><div className="omb-eyebrow">{t("Account verification","تأكيد الحساب")}</div><h1>{t("Your email link could not be verified","تعذر التحقق من رابط البريد")}</h1><p>{t("The link may have expired. Sign in or request a new verification email.","ربما انتهت صلاحية الرابط. سجّل الدخول أو اطلب رسالة تحقق جديدة.")}</p><a className="omb-btn" href={appPath("/sign-in")}>{t("Log in","تسجيل الدخول")}</a></AuthFrame>;
+  if(started.current)return;
+  started.current=true;
+  let active=true;
+  const finish=(state:Exclude<typeof result.state,"processing">,flow:AuthCallbackFlow|"unknown")=>{
+   if(!active)return;
+   window.history.replaceState(window.history.state,"",window.location.pathname);
+   setResult({state,flow});
+  };
+  const run=async()=>{
+   const params=new URLSearchParams(window.location.search);
+   const hashParams=new URLSearchParams(window.location.hash.replace(/^#/,""));
+   const rawFlow=params.get("flow")||hashParams.get("flow")||params.get("type")||hashParams.get("type");
+   const flow:AuthCallbackFlow|"unknown"=rawFlow==="recovery"?"recovery":rawFlow==="signup"||rawFlow==="email"?"signup":"unknown";
+   const upstreamError=params.get("error")||params.get("error_code")||params.get("error_description")||hashParams.get("error")||hashParams.get("error_code")||hashParams.get("error_description");
+   if(upstreamError){finish("error",flow);return}
+
+   const code=params.get("code");
+   let callbackSession:typeof session=null;
+   if(code){
+    const {data,error}=await supabase.auth.exchangeCodeForSession(code);
+    if(error){
+     const missingVerifier=error.name==="AuthPKCECodeVerifierMissingError"||/code verifier not found/i.test(error.message);
+     if(missingVerifier&&flow==="signup"){finish("verified-without-session",flow);return}
+     if(missingVerifier&&flow==="unknown"){
+      finish(getSafeAuthNext("/Shop")==="/reset-password"?"error":"link-session-unavailable",flow);
+      return;
+     }
+     finish("error",flow);return;
+    }
+    callbackSession=data.session;
+   }else{
+    const accessToken=hashParams.get("access_token");
+    const refreshToken=hashParams.get("refresh_token");
+    if(accessToken&&refreshToken){
+     const {data,error}=await supabase.auth.setSession({access_token:accessToken,refresh_token:refreshToken});
+     if(error){finish("error",flow);return}
+     callbackSession=data.session;
+    }else{
+     const {data,error}=await supabase.auth.getSession();
+     if(error){finish("error",flow);return}
+     callbackSession=data.session;
+    }
+   }
+
+   if(!callbackSession){finish("error",flow);return}
+   if(flow==="recovery"){finish("recovery",flow);return}
+   let callbackUser=callbackSession.user;
+   if(!isVerifiedEmail(callbackUser)){
+    const {data,error}=await supabase.auth.getUser();
+    if(error||!data.user){finish("error",flow);return}
+    callbackUser=data.user;
+   }
+   finish(isVerifiedEmail(callbackUser)?"verified":"error",flow);
+  };
+  void run().catch(()=>finish("error","unknown"));
+  return()=>{active=false};
+ },[]);
+ useEffect(()=>{
+  if(result.state==="recovery"&&user&&session)setLocation("/reset-password");
+ },[result.state,user?.id,session?.access_token,setLocation]);
+
+ if(result.state==="processing"||result.state==="recovery"||isLoading)return <AuthFrame><div className="omb-auth-loading" aria-label={t("Verifying your email…","جارٍ التحقق من بريدك…")}/></AuthFrame>;
+ if(result.state==="verified"||result.state==="verified-without-session"){
+  const hasSession=result.state==="verified"&&!!user&&!!session;
+  const next=getSafeAuthNext("/Shop");
+  const continuePath=next==="/account"?"/Shop":next;
+  const continueLabel=continuePath.startsWith("/Checkout")?t("Continue your order","تابع طلبك"):t("Continue to the store","تابع إلى المتجر");
+  return <AuthFrame><div className="omb-eyebrow">{t("Account verification","تأكيد الحساب")}</div><h1>{t("Your email is verified!","تم تأكيد بريدك الإلكتروني!")}</h1><p>{hasSession?t("Your account is ready. Continue shopping or visit your account.","حسابك جاهز. تابع التسوق أو انتقل إلى حسابك."):t("Your email is verified. Log in to continue on this device.","تم تأكيد بريدك الإلكتروني. سجّل الدخول للمتابعة على هذا الجهاز.")}</p><div className="omb-auth-callback-actions">{hasSession?<><button className="omb-btn" type="button" onClick={()=>{clearAuthNext();setLocation(continuePath)}}>{continueLabel}</button><a className="omb-auth-secondary" href={appPath("/account")}>{t("Go to your account","الانتقال إلى حسابك")}</a></>:<><a className="omb-btn" href={`${appPath("/sign-in")}?next=${encodeURIComponent(next)}`}>{t("Log in","تسجيل الدخول")}</a><a className="omb-auth-secondary" href={appPath("/Shop")}>{t("Continue to the store","تابع إلى المتجر")}</a></>}</div></AuthFrame>;
+ }
+ if(result.state==="link-session-unavailable")return <AuthFrame><div className="omb-eyebrow">{t("Account verification","تأكيد الحساب")}</div><h1>{t("This link could not open a secure session","تعذر فتح جلسة آمنة لهذا الرابط")}</h1><p>{t("Try logging in. If you were resetting your password, request a new reset link on the same device.","حاول تسجيل الدخول. إذا كنت تعيد تعيين كلمة المرور، اطلب رابطاً جديداً من الجهاز نفسه.")}</p><a className="omb-btn" href={appPath("/sign-in")}>{t("Log in","تسجيل الدخول")}</a></AuthFrame>;
+ const recovery=result.flow==="recovery";
+ return <AuthFrame><div className="omb-eyebrow">{recovery?t("Password reset","إعادة تعيين كلمة المرور"):t("Account verification","تأكيد الحساب")}</div><h1>{recovery?t("This password reset link is invalid or expired","رابط إعادة تعيين كلمة المرور غير صالح أو منتهي الصلاحية"):t("Your email link could not be verified","تعذر التحقق من رابط البريد")}</h1><p>{recovery?t("Request a fresh password reset email to continue.","اطلب رسالة جديدة لإعادة تعيين كلمة المرور."):t("This confirmation link is invalid or has expired. Log in or request a new verification email.","رابط التأكيد غير صالح أو انتهت صلاحيته. سجّل الدخول أو اطلب رسالة تحقق جديدة.")}</p>{recovery?<a className="omb-btn" href={appPath("/forgot-password")}>{t("Request a new link","طلب رابط جديد")}</a>:<a className="omb-btn" href={appPath("/sign-in")}>{t("Log in","تسجيل الدخول")}</a>}</AuthFrame>;
 }
