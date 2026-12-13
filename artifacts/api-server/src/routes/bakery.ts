@@ -4,7 +4,6 @@ import {and,eq,desc,count,isNull,sql} from "drizzle-orm";
 import {db,bakeryCustomers,bakeryOrders,bakeryProducts,bakeryFavorites} from "@workspace/db";
 import {SaveBakeryProfileBody,GetBakeryProfileResponse,SaveBakeryProfileResponse,CreateBakeryOrderBody,CreateBakeryOrderResponse,ListBakeryOrdersResponse,ListBakeryProductsResponse,AddBakeryFavoriteBody,AddBakeryFavoriteResponse,ListBakeryFavoritesResponse,RemoveBakeryFavoriteParams} from "@workspace/api-zod";
 import {priceBakeryOrder} from "../lib/bakery-pricing";
-import {isConfiguredFrontendOrigin} from "../lib/allowed-origins";
 
 const router:IRouter=Router();
 type Customer=typeof bakeryCustomers.$inferSelect;
@@ -18,13 +17,7 @@ router.use("/bakery",(req:Request,res:Response,next:NextFunction)=>{
  if(req.method==="POST"||req.method==="PUT"){
   const origin=req.get("origin");
   const hosts=[req.get("host"),req.get("x-forwarded-host")?.split(",")[0].trim()].filter(Boolean);
-   if(origin){
-    let allowed=isConfiguredFrontendOrigin(origin);
-    if(!allowed){
-     try{const originHost=new URL(origin).host.toLowerCase();allowed=hosts.some(host=>host?.toLowerCase()===originHost)}catch{allowed=false}
-    }
-    if(!allowed){res.status(403).json({error:"Request origin not allowed."});return}
-   }
+  if(origin&&!hosts.some(host=>{try{return new URL(origin).host===host}catch{return false}})){res.status(403).json({error:"Request origin not allowed."});return}
  }
  next();
 });
