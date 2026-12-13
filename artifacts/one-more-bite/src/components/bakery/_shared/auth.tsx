@@ -1,6 +1,6 @@
 import {createContext,useCallback,useContext,useEffect,useMemo,useState,type ReactNode} from "react";
 import {createClient,type Session,type User} from "@supabase/supabase-js";
-import {setAuthTokenGetter} from "@workspace/api-client-react";
+import {setAuthTokenGetter,setBaseUrl} from "@workspace/api-client-react";
 
 const supabaseUrl=import.meta.env.VITE_SUPABASE_URL;
 const supabasePublishableKey=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -9,6 +9,8 @@ if(!supabaseUrl||!supabasePublishableKey)throw new Error("Supabase Auth requires
 export const supabase=createClient(supabaseUrl,supabasePublishableKey,{
  auth:{autoRefreshToken:true,detectSessionInUrl:false,flowType:"pkce",persistSession:true},
 });
+
+setBaseUrl(import.meta.env.VITE_API_BASE_URL||null);
 
 setAuthTokenGetter(async()=>{
  const {data,error}=await supabase.auth.getSession();
