@@ -1,4 +1,4 @@
-# See https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+Ss# See https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
 
 # compiled output
 dist
@@ -53,3 +53,9 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
