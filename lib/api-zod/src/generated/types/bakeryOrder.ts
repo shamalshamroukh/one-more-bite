@@ -5,10 +5,10 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import type { BakeryOrderFulfilment } from './bakeryOrderFulfilment';
-import type { BakeryOrderItem } from './bakeryOrderItem';
-import type { BakeryOrderPaymentStatus } from './bakeryOrderPaymentStatus';
-import type { BakeryOrderStatus } from './bakeryOrderStatus';
+import type { BakeryOrderFulfilment } from './bakeryOrderFulfilment.js';
+import type { BakeryOrderItem } from './bakeryOrderItem.js';
+import type { BakeryOrderPaymentStatus } from './bakeryOrderPaymentStatus.js';
+import type { BakeryOrderStatus } from './bakeryOrderStatus.js';
 
 export interface BakeryOrder {
   id: string;

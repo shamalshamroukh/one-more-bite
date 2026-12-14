@@ -1,4 +1,4 @@
-import { pool } from "./index";
+import { pool } from "./index.js";
 
 if (
   process.env.NODE_ENV !== "production" &&

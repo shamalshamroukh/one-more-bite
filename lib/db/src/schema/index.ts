@@ -17,5 +17,5 @@
 //   export type InsertPost = z.infer<typeof insertPostSchema>;
 //   export type Post = typeof postsTable.$inferSelect;
 
-export * from "./bakery";
-export * from "./bakery-products";
+export * from "./bakery.js";
+export * from "./bakery-products.js";

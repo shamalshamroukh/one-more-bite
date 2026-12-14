@@ -1,6 +1,6 @@
 import {pgTable,text,timestamp,uuid,jsonb,integer,uniqueIndex,primaryKey} from "drizzle-orm/pg-core";
 import {createInsertSchema} from "drizzle-zod";
-import {bakeryProducts} from "./bakery-products";
+import {bakeryProducts} from "./bakery-products.js";
 
 export const bakeryCustomers=pgTable("bakery_customers",{
  id:text("id").primaryKey(),

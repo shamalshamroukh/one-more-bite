@@ -1,5 +1,5 @@
 import {sql} from "drizzle-orm";
-import {bakeryProducts,db,pool} from "./index";
+import {bakeryProducts,db,pool} from "./index.js";
 
 const quantityOptions=[1,6,12];
 const featuredSlugs=["classic-cinnamon-roll","kinder-cookies","plain-croissant","cocoa-muffin"];

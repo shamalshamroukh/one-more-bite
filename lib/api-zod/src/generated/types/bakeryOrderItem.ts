@@ -5,7 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import type { BakeryOrderItemInput } from './bakeryOrderItemInput';
+import type { BakeryOrderItemInput } from './bakeryOrderItemInput.js';
 
 export type BakeryOrderItem = BakeryOrderItemInput & {
   price: number;

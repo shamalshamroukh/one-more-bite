@@ -6,19 +6,19 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export * from './bakeryCustomer';
-export * from './bakeryCustomerInput';
-export * from './bakeryError';
-export * from './bakeryFavorite';
-export * from './bakeryFavoriteInput';
-export * from './bakeryOrder';
-export * from './bakeryOrderFulfilment';
-export * from './bakeryOrderInput';
-export * from './bakeryOrderInputFulfilment';
-export * from './bakeryOrderInputPayment';
-export * from './bakeryOrderItem';
-export * from './bakeryOrderItemInput';
-export * from './bakeryOrderPaymentStatus';
-export * from './bakeryOrderStatus';
-export * from './bakeryProduct';
-export * from './healthStatus';
+export * from './bakeryCustomer.js';
+export * from './bakeryCustomerInput.js';
+export * from './bakeryError.js';
+export * from './bakeryFavorite.js';
+export * from './bakeryFavoriteInput.js';
+export * from './bakeryOrder.js';
+export * from './bakeryOrderFulfilment.js';
+export * from './bakeryOrderInput.js';
+export * from './bakeryOrderInputFulfilment.js';
+export * from './bakeryOrderInputPayment.js';
+export * from './bakeryOrderItem.js';
+export * from './bakeryOrderItemInput.js';
+export * from './bakeryOrderPaymentStatus.js';
+export * from './bakeryOrderStatus.js';
+export * from './bakeryProduct.js';
+export * from './healthStatus.js';
