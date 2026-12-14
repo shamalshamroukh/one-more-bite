@@ -3,7 +3,7 @@ import {rateLimit,ipKeyGenerator} from "express-rate-limit";
 import {and,eq,desc,count,isNull,sql} from "drizzle-orm";
 import {db,bakeryCustomers,bakeryOrders,bakeryProducts,bakeryFavorites} from "@workspace/db";
 import {SaveBakeryProfileBody,GetBakeryProfileResponse,SaveBakeryProfileResponse,CreateBakeryOrderBody,CreateBakeryOrderResponse,ListBakeryOrdersResponse,ListBakeryProductsResponse,AddBakeryFavoriteBody,AddBakeryFavoriteResponse,ListBakeryFavoritesResponse,RemoveBakeryFavoriteParams} from "@workspace/api-zod";
-import {priceBakeryOrder} from "../lib/bakery-pricing";
+import {priceBakeryOrder} from "../lib/bakery-pricing.js";
 
 const router:IRouter=Router();
 type Customer=typeof bakeryCustomers.$inferSelect;
