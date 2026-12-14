@@ -1,4 +1,4 @@
-import { createRequire } from "node:module";
+import { builtinModules, createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build as esbuild } from "esbuild";
@@ -9,18 +9,35 @@ import { rm } from "node:fs/promises";
 globalThis.require = createRequire(import.meta.url);
 
 const artifactDir = path.dirname(fileURLToPath(import.meta.url));
+const isVercelBuild = process.argv.includes("--vercel");
+const workspaceDir = path.resolve(artifactDir, "../..");
+const nodeBuiltins = new Set(
+  builtinModules.flatMap((name) => [name, `node:${name}`]),
+);
+// pg-native accelerates an opt-in pg client; supports-color only decorates debug output.
+const optionalRuntimePackages = new Set(["pg-native", "supports-color"]);
 
 async function buildAll() {
-  const distDir = path.resolve(artifactDir, "dist");
-  await rm(distDir, { recursive: true, force: true });
+  const outputDir = isVercelBuild
+    ? path.resolve(artifactDir, "dist/vercel")
+    : path.resolve(artifactDir, "dist");
+  const entryPoint = path.resolve(
+    artifactDir,
+    isVercelBuild ? "src/serverless.ts" : "src/index.ts",
+  );
+  await rm(outputDir, { recursive: true, force: true });
 
-  await esbuild({
-    entryPoints: [path.resolve(artifactDir, "src/index.ts")],
+  const result = await esbuild({
+    entryPoints: [entryPoint],
     platform: "node",
     bundle: true,
     format: "esm",
-    outdir: distDir,
+    outdir: outputDir,
     outExtension: { ".js": ".mjs" },
+    metafile: isVercelBuild,
+    ...(isVercelBuild
+      ? { define: { "process.env.NODE_ENV": '"production"' } }
+      : {}),
     logLevel: "info",
     // Some packages may not be bundleable, so we externalize them, we can add more here as needed.
     // Some of the packages below may not be imported or installed, but we're adding them in case they are in the future.
@@ -101,10 +118,12 @@ async function buildAll() {
       "puppeteer-core",
       "electron",
     ],
-    sourcemap: "linked",
+    sourcemap: isVercelBuild ? false : "linked",
     plugins: [
       // pino relies on workers to handle logging, instead of externalizing it we use a plugin to handle it
-      esbuildPluginPino({ transports: ["pino-pretty"] })
+      esbuildPluginPino({
+        transports: isVercelBuild ? [] : ["pino-pretty"],
+      }),
     ],
     // Make sure packages that are cjs only (e.g. express) but are bundled continue to work in our esm output file
     banner: {
@@ -118,6 +137,57 @@ globalThis.__dirname = __bannerPath.dirname(globalThis.__filename);
     `,
     },
   });
+
+  if (isVercelBuild) {
+    const serverlessOutput = Object.entries(result.metafile.outputs).find(
+      ([outputPath, output]) =>
+        path.resolve(outputPath).startsWith(outputDir) &&
+        output.entryPoint !== undefined &&
+        path.resolve(output.entryPoint) === entryPoint,
+    );
+    if (!serverlessOutput) {
+      throw new Error("The Vercel serverless entrypoint was not emitted.");
+    }
+
+    const externalPackages = [
+      ...new Set(
+        Object.values(result.metafile.outputs).flatMap((output) =>
+          output.imports
+            .filter(
+              (item) =>
+                item.external &&
+                !nodeBuiltins.has(item.path) &&
+                !optionalRuntimePackages.has(item.path),
+            )
+            .map((item) => item.path),
+        ),
+      ),
+    ];
+    if (externalPackages.length > 0) {
+      throw new Error(
+        `Vercel bundle has external runtime packages: ${externalPackages.join(", ")}`,
+      );
+    }
+
+    const optionalImports = [
+      ...new Set(
+        Object.values(result.metafile.outputs).flatMap((output) =>
+          output.imports
+            .filter(
+              (item) =>
+                item.external && optionalRuntimePackages.has(item.path),
+            )
+            .map((item) => item.path),
+        ),
+      ),
+    ];
+    console.log(
+      `Vercel serverless bundle generated at ${path.relative(workspaceDir, serverlessOutput[0])}; required npm imports are bundled.` +
+        (optionalImports.length
+          ? ` Optional guarded imports remain external: ${optionalImports.join(", ")}.`
+          : ""),
+    );
+  }
 }
 
 buildAll().catch((err) => {
