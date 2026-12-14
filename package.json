@@ -9,7 +9,7 @@
     "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",
     "build": "pnpm run typecheck && pnpm -r --if-present run build",
     "typecheck:libs": "tsc --build",
-    "typecheck:vercel": "pnpm --filter @workspace/api-server run typecheck",
+    "typecheck:vercel": "pnpm exec tsc --build lib/db/tsconfig.json lib/api-zod/tsconfig.json lib/api-client-react/tsconfig.json && pnpm --filter @workspace/api-server run typecheck && pnpm --filter @workspace/one-more-bite run typecheck && node --check artifacts/api-server/build.mjs && node --check api/index.mjs",
     "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck && pnpm run typecheck:vercel"
   },
   "private": true,

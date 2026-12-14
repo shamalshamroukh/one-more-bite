@@ -2,6 +2,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "vercel-build": "pnpm -w run typecheck && pnpm --filter @workspace/api-server run build:vercel"
+    "vercel-build": "pnpm -w run typecheck:vercel && pnpm --filter @workspace/api-server run build:vercel"
   }
 }

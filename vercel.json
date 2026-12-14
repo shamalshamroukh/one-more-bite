@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "pnpm install --filter workspace --filter @workspace/one-more-bite... --filter @workspace/api-server... --frozen-lockfile",
-  "buildCommand": "pnpm run typecheck && PORT=21757 BASE_PATH=/ pnpm --filter @workspace/one-more-bite run build",
+  "buildCommand": "pnpm run typecheck:vercel && PORT=21757 BASE_PATH=/ pnpm --filter @workspace/one-more-bite run build",
   "outputDirectory": "artifacts/one-more-bite/dist/public",
   "functions": {
     "api/index.mjs": {
